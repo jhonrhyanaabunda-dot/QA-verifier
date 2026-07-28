@@ -134,6 +134,15 @@ From `vercel.json`:
 | `maxDuration` | 300 s | Sized against the worst realistic run: a long page with an LLM adjudicator. Requires Pro or Fluid compute; on Hobby the ceiling is 60 s. |
 | `includeFiles` | `{backend/app/**,knowledge/**}` | The knowledge tree is read from disk at cold start and must be in the bundle. |
 
+No `runtime` is pinned. Files under `api/` are detected by extension, and pinning a
+builder version ages into a build failure the moment Vercel retires it.
+
+**`vercel.json` has no comment syntax.** Vercel validates it against a published schema
+with `additionalProperties: false`, so a `"//"` key — the usual JSON-comment stand-in —
+is rejected outright with *"should NOT have additional property"*. Explain configuration
+choices here in this document instead; `backend/tests/test_deployment_posture.py` fails
+the build if an unknown key reappears.
+
 ### Execution model
 
 Verification runs **synchronously inside the request**. This is not a simplification —

@@ -122,3 +122,70 @@ def test_query_parameters_survive_normalization() -> None:
 def test_localhost_is_not_treated_as_configured_storage() -> None:
     assert not Settings(database_url="postgresql+psycopg://ate:ate@localhost:5432/ate").database_configured
     assert Settings(database_url=NEON).database_configured
+
+
+# ---------------------------------------------------------------------------
+# Platform configuration
+#
+# `vercel.json` is validated by Vercel against a published JSON Schema with
+# `additionalProperties: false`. A file can therefore be perfectly valid JSON, review
+# cleanly, and still be rejected at deploy time — which is exactly what happened to a
+# `"//"` key used as a comment. These tests assert the properties Vercel enforces, so
+# that class of failure surfaces here instead of in a deployment.
+# ---------------------------------------------------------------------------
+
+import json
+from pathlib import Path
+
+_REPO = Path(__file__).resolve().parents[2]
+
+#: Every key Vercel accepts at the top level of vercel.json. JSON has no comment
+#: syntax, and Vercel does not tolerate a stand-in for one.
+_ALLOWED_TOP_LEVEL = {
+    "$schema", "buildCommand", "cleanUrls", "crons", "devCommand", "framework",
+    "functions", "git", "headers", "ignoreCommand", "images", "installCommand",
+    "outputDirectory", "public", "redirects", "regions", "rewrites", "trailingSlash",
+}
+
+_VERCEL_CONFIGS = ("vercel.json", "frontend/vercel.json")
+
+
+def test_vercel_configs_are_parseable() -> None:
+    for name in _VERCEL_CONFIGS:
+        path = _REPO / name
+        assert path.exists(), f"{name} is missing."
+        json.loads(path.read_text(encoding="utf-8"))  # raises with the offending line
+
+
+def test_vercel_configs_carry_no_keys_the_platform_rejects() -> None:
+    for name in _VERCEL_CONFIGS:
+        config = json.loads((_REPO / name).read_text(encoding="utf-8"))
+        unknown = sorted(set(config) - _ALLOWED_TOP_LEVEL)
+        assert not unknown, (
+            f"{name} declares {unknown}, which Vercel rejects with "
+            f"'should NOT have additional property'. Document intent in "
+            f"docs/DEPLOYMENT_VERCEL.md instead — vercel.json has no comment syntax."
+        )
+
+
+def test_the_api_function_bundles_the_code_and_knowledge_it_needs() -> None:
+    """A function that cannot see the knowledge base resolves every claim UNSUPPORTED."""
+    config = json.loads((_REPO / "vercel.json").read_text(encoding="utf-8"))
+    entry = config["functions"]["api/index.py"]
+
+    included = entry["includeFiles"]
+    assert "backend/app/**" in included
+    assert "knowledge/**" in included
+    assert 128 <= entry["memory"] <= 10240
+
+    # An explicit runtime pin is deliberately absent: files under api/ are detected by
+    # extension, and pinning a version ages into a build failure the moment Vercel
+    # retires it.
+    assert "runtime" not in entry, "Remove the runtime pin; auto-detection stays current."
+
+
+def test_every_request_reaches_the_application() -> None:
+    """The console is server-rendered at paths the API router does not own."""
+    config = json.loads((_REPO / "vercel.json").read_text(encoding="utf-8"))
+    sources = {r["source"]: r["destination"] for r in config["rewrites"]}
+    assert sources.get("/(.*)") == "/api/index"

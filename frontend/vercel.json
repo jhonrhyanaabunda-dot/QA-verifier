@@ -1,11 +1,6 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
 
-  "//": [
-    "Web project. Deploy with Root Directory = frontend/.",
-    "Set NEXT_PUBLIC_API_BASE_URL to the API project's URL, e.g.",
-    "https://ate-api.vercel.app/api/v1"
-  ],
 
   "framework": "nextjs",
 

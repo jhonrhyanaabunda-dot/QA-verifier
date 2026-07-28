@@ -1,0 +1,172 @@
+"""Serverless cold start.
+
+`api/index.py` is the only module Vercel imports, and an exception raised while
+importing it becomes `FUNCTION_INVOCATION_FAILED` — a page that names no cause, points
+at no variable, and is indistinguishable from a platform outage. That is what a
+misconfigured deployment used to produce.
+
+The rule is unchanged: a deployment that cannot verify content does not serve
+verification traffic. What these tests pin is that the refusal is *legible* — a 503 that
+names each missing variable — and that it is a genuine refusal, not a degraded console
+that looks like it works.
+"""
+
+from __future__ import annotations
+
+import asyncio
+import importlib
+import os
+import re
+import sys
+from pathlib import Path
+from typing import Any, Optional
+
+_REPO = Path(__file__).resolve().parents[2]
+
+
+def _cold_start(**environment: Optional[str]) -> Any:
+    """Import `api/index.py` fresh under a given environment, returning its ASGI app."""
+    from app.core.config import get_settings
+    from app.core.di import reset_container
+    from app.db.session import reset_engine
+
+    previous = {k: os.environ.get(k) for k in environment}
+    managed = (
+        "VERCEL_ENV", "ATE_ENV", "ATE_STRICT_DEPENDENCIES", "ANTHROPIC_API_KEY",
+        "ATE_DATABASE_URL", "ATE_JWT_SECRET", "ATE_KNOWLEDGE_ROOT",
+    )
+    previous.update({k: os.environ.get(k) for k in managed})
+
+    try:
+        for key in managed:
+            os.environ.pop(key, None)
+        for key, value in environment.items():
+            if value is not None:
+                os.environ[key] = value
+
+        get_settings.cache_clear()
+        reset_container()
+        reset_engine()
+
+        if str(_REPO) not in sys.path:
+            sys.path.insert(0, str(_REPO))
+        sys.modules.pop("api.index", None)
+        sys.modules.pop("api", None)
+        return importlib.import_module("api.index").app
+    finally:
+        for key, value in previous.items():
+            if value is None:
+                os.environ.pop(key, None)
+            else:
+                os.environ[key] = value
+        get_settings.cache_clear()
+        reset_container()
+        reset_engine()
+        sys.modules.pop("api.index", None)
+        sys.modules.pop("api", None)
+
+
+def _get(app: Any, path: str = "/", accept: bytes = b"text/html") -> tuple[int, str, str]:
+    """Drive the ASGI app directly. Returns (status, content-type, body)."""
+    captured: dict[str, Any] = {"body": ""}
+
+    async def receive() -> dict[str, Any]:
+        return {"type": "http.request", "body": b"", "more_body": False}
+
+    async def send(message: dict[str, Any]) -> None:
+        if message["type"] == "http.response.start":
+            captured["status"] = message["status"]
+            headers = {k.decode(): v.decode() for k, v in message["headers"]}
+            captured["content_type"] = headers.get("content-type", "")
+        else:
+            captured["body"] += message.get("body", b"").decode()
+
+    scope = {
+        "type": "http",
+        "path": path,
+        "method": "GET",
+        "headers": [(b"accept", accept)],
+        "query_string": b"",
+    }
+    asyncio.run(app(scope, receive, send))
+    return captured["status"], captured.get("content_type", ""), captured["body"]
+
+
+def _text(html: str) -> str:
+    return re.sub(r"<[^>]+>", " ", re.sub(r"<style>.*?</style>", "", html, flags=re.S))
+
+
+# ---------------------------------------------------------------------------
+
+
+def test_a_misconfigured_deployment_imports_instead_of_crashing() -> None:
+    """The whole point: no exception escapes module import."""
+    app = _cold_start(VERCEL_ENV="production")
+    assert app is not None
+    assert callable(app)
+
+
+def test_the_refusal_names_every_missing_variable() -> None:
+    app = _cold_start(VERCEL_ENV="production")
+    status, content_type, body = _get(app)
+
+    assert status == 503, "An unconfigured deployment must refuse, not serve."
+    assert content_type.startswith("text/html")
+
+    text = _text(body)
+    for variable in ("ANTHROPIC_API_KEY", "ATE_DATABASE_URL", "ATE_JWT_SECRET"):
+        assert variable in text, f"The diagnostic does not mention {variable}."
+
+
+def test_the_refusal_explains_what_each_variable_is_for() -> None:
+    """A name alone still sends the operator to the documentation."""
+    text = _text(_get(_cold_start(VERCEL_ENV="production"))[2])
+    assert "adjudicator" in text.lower()
+    assert "postgres" in text.lower()
+    assert "secrets.token_urlsafe" in text
+
+
+def test_the_refusal_never_prints_a_configured_value() -> None:
+    """Names are diagnostic; values are secrets."""
+    secret = "super-secret-value-that-must-never-be-rendered"
+    app = _cold_start(VERCEL_ENV="production", ATE_JWT_SECRET=secret)
+    assert secret not in _get(app)[2]
+
+
+def test_api_clients_get_json_not_a_web_page() -> None:
+    app = _cold_start(VERCEL_ENV="production")
+    status, content_type, body = _get(app, "/api/v1/reports", accept=b"application/json")
+
+    assert status == 503
+    assert content_type.startswith("application/json")
+
+    import json
+
+    envelope = json.loads(body)["error"]
+    assert envelope["code"] == "configuration_error"
+    assert envelope["details"]["problems"], "The envelope carries no diagnosis."
+
+
+def test_nothing_is_served_that_could_pass_for_a_working_console() -> None:
+    """A legible refusal is not a degraded UI. No route answers with content."""
+    app = _cold_start(VERCEL_ENV="production")
+    for path in ("/", "/reports", "/clients", "/console/admin", "/api/v1/clients"):
+        status, _, body = _get(app, path)
+        assert status == 503, f"{path} answered {status}"
+        assert "Verification dashboard" not in body
+        assert "Truth Score" not in body
+
+
+def test_a_configured_deployment_builds_the_real_application() -> None:
+    """The refusal must not become the normal outcome."""
+    app = _cold_start(
+        ATE_ENV="development",
+        ATE_STRICT_DEPENDENCIES="false",
+        ATE_JWT_SECRET="a-sufficiently-long-secret-for-this-check-0123456789",
+        ATE_KNOWLEDGE_ROOT=str(Path(__file__).resolve().parent / "fixtures" / "knowledge"),
+    )
+    assert app.__class__.__module__.startswith("fastapi"), f"Got {type(app)} instead of FastAPI."
+
+    paths = {route.path for route in app.routes}
+    assert "/" in paths, "The console is not mounted."
+    assert any(p.startswith("/api/v1") for p in paths), "The API is not mounted."

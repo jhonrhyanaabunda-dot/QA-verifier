@@ -39,10 +39,20 @@ class ConfigurationError(ATEError):
 
     Raised at startup, never per-request. The platform refuses to run in a state
     where it cannot fully verify content, rather than starting and warning about it.
+
+    `__str__` spells out every problem. A startup exception is often seen only as a
+    one-line crash in a platform log — an operator who reads "cannot start with this
+    configuration" and nothing else has to go hunting for what is actually missing.
     """
 
     code = "configuration_error"
-    http_status = 500
+    http_status = 503  # not 500: the service is unconfigured, not broken
+
+    def __str__(self) -> str:
+        problems = self.details.get("problems") or []
+        if not problems:
+            return self.message
+        return self.message + "".join(f"\n  - {problem}" for problem in problems)
 
 
 class ValidationError(ATEError):

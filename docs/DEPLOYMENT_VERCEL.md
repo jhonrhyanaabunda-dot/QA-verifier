@@ -79,11 +79,24 @@ Either way the JSON API keeps requiring a bearer token, and every console write 
 recorded in the audit log — as a named user when signed in, as `console@local` when not.
 The startup log states which posture is active, at WARNING level in production.
 
-**A misconfigured deployment fails the cold start rather than serving traffic.** The
-function log names each missing variable and what it is for. This is the behaviour that
-replaced the old "deterministic mode" and "ephemeral storage" warning banners: the
-platform will not run in a state where it cannot fully verify content, so there is no
-degraded state left to warn about.
+**A misconfigured deployment refuses traffic and says why.** Instead of starting in a
+degraded state, the function serves a **503 setup page** naming each missing variable
+and what it is for — in the browser as a page, to `/api/*` as a JSON error envelope.
+Nothing verifies, nothing is stored, no endpoint returns content, so the page cannot be
+mistaken for a working console.
+
+It names variables, never values.
+
+This replaced two earlier behaviours, both worse. The "deterministic mode" and
+"ephemeral storage" warning banners let a half-working instance serve content checks it
+could not actually complete. Raising during module import then fixed that but produced
+`FUNCTION_INVOCATION_FAILED` — a page naming no cause, pointing at no variable, and
+indistinguishable from a Vercel outage. The refusal is identical in both; only its
+readability changed.
+
+The same page appears when `ATE_DATABASE_URL` is set but unreachable, quoting the
+driver's own error, so a wrong host or an unapplied migration is one page-load to
+diagnose rather than a log dig.
 
 ---
 

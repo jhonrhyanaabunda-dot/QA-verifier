@@ -1,0 +1,82 @@
+# ---------------------------------------------------------------------------
+# Findlay Subaru of Las Vegas
+#
+# STRUCTURAL PROFILE — NOT VERIFIED CLIENT DATA.
+#
+# Only facts derivable from the dealership's own trading name are populated
+# (name, brand, and the city/state the name states). Everything else is null and
+# listed in `intake_gaps`. This is deliberate: the Truth Engine must answer
+# "cannot be verified - the dealer's phone number is not in the knowledge base"
+# rather than substituting a plausible guess.
+#
+# Complete this file via the intake workflow in docs/KNOWLEDGE_BASE.md, then set
+# provenance.trust_level to `client_verified` and name the person who signed off.
+# ---------------------------------------------------------------------------
+
+schema_version: 1
+slug: findlay-subaru-of-las-vegas
+name: "Findlay Subaru of Las Vegas"
+brand: "Subaru"
+dealer_group: "Findlay Automotive Group"
+website: null
+status: pending_intake
+
+provenance:
+  source: "Dealership trading name supplied in the ATE launch scope. No client data ingested."
+  trust_level: sample_unverified
+  captured_at: 2026-07-28
+  verified_by: null
+  notes: "Structure only. No field below may be quoted as substantiation."
+
+locations:
+  - label: "Main"
+    address:
+      street: null
+      street2: null
+      city: "Las Vegas"
+      state: "NV"
+      postal_code: null
+      country: "US"
+    phones:
+      main: null
+      sales: null
+      service: null
+      parts: null
+      finance: null
+    hours:
+      sales: []
+      service: []
+      parts: []
+      finance: []
+
+departments: []
+
+# --- Commercial records (populate from the client's live feeds) ---
+inventory: []
+lease_offers: []
+finance_offers: []
+dealer_installed_packages: []
+
+# --- Editorial policy (populate from the client's brand kit) ---
+approved_marketing_language: []
+prohibited_language: []
+required_disclaimers: []
+approved_ctas: []
+style_guide: {}
+qa_rules: []
+
+# --- Known gaps, surfaced verbatim inside UNSUPPORTED verdicts ---
+intake_gaps:
+  - "street address"
+  - "main / sales / service / parts / finance phone numbers"
+  - "sales, service and parts hours"
+  - "official website URL"
+  - "current inventory feed"
+  - "current lease offers"
+  - "current finance offers"
+  - "dealer-installed packages"
+  - "client-approved marketing language"
+  - "required legal disclaimers"
+  - "approved calls to action"
+  - "client style guide"
+  - "client-specific QA rules"

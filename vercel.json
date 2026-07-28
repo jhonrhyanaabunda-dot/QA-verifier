@@ -1,0 +1,41 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+
+  "//": [
+    "API project. Deploy with Root Directory = repository root.",
+    "The Next.js dashboard is a SEPARATE Vercel project rooted at frontend/ — see",
+    "frontend/vercel.json. Splitting them is deliberate: the two have different",
+    "runtimes, different cold-start profiles, and different rollback cadences, and a",
+    "single project mixing a subdirectory Next app with Python functions depends on",
+    "override behaviour that is easy to break. This project alone is fully usable:",
+    "it serves the REST API, the OpenAPI docs, and the built-in review console."
+  ],
+
+  "functions": {
+    "api/index.py": {
+      "runtime": "@vercel/python@4.3.0",
+      "memory": 1769,
+      "maxDuration": 300,
+      "includeFiles": "{backend/app/**,knowledge/**}"
+    }
+  },
+
+  "rewrites": [{ "source": "/(.*)", "destination": "/api/index" }],
+
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        { "key": "X-Content-Type-Options", "value": "nosniff" },
+        { "key": "X-Frame-Options", "value": "DENY" },
+        { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" },
+        {
+          "key": "Strict-Transport-Security",
+          "value": "max-age=63072000; includeSubDomains; preload"
+        },
+        { "key": "Permissions-Policy", "value": "camera=(), microphone=(), geolocation=()" },
+        { "key": "Cache-Control", "value": "no-store, max-age=0" }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,75 @@
+# ---------------------------------------------------------------------------
+# Subaru — brand-level OEM knowledge pack.
+#
+# Holds official naming, trademark usage, standard warranty coverage and required
+# disclaimers. Vehicle specifications live in ./specs/<year>-<model>.yaml.
+#
+# TRUST: `sample_unverified`. The product names below are the manufacturer's
+# publicly used marketing names, transcribed for terminology checking. They have
+# NOT been reconciled against the current OEM brand-style guide, so records here
+# can raise a terminology finding but can never substantiate a factual claim.
+# Re-ingest from the manufacturer's media site and raise trust_level to
+# `oem_official` before relying on this pack for verification.
+#
+# Schema: backend/app/modules/knowledge/schema.py::OEMBrandPack
+# ---------------------------------------------------------------------------
+schema_version: 1
+brand: Subaru
+legal_name: Subaru of America, Inc.
+terminology:
+- official: EyeSight® Driver Assist Technology
+  category: safety
+  trademark: ®
+  incorrect_variants:
+  - Eyesight
+  - Eye Sight
+  - EyeSight system
+  - eyesight driver assist
+  usage_note: One word, internal capital S, registered mark on first mention. It is a driver assist technology,
+    never an autonomous system.
+- official: Symmetrical All-Wheel Drive
+  category: drivetrain
+  incorrect_variants:
+  - Symmetrical AWD Subaru
+  - symmetric all wheel drive
+  usage_note: Standard on nearly every Subaru; confirm per trim before claiming it is standard.
+- official: SUBARU BOXER®
+  category: technology
+  trademark: ®
+  incorrect_variants:
+  - Subaru Boxer engine
+  - boxer motor
+- official: X-MODE®
+  category: technology
+  trademark: ®
+  incorrect_variants:
+  - X Mode
+  - XMode
+  - x-mode
+- official: STARLINK
+  category: technology
+  incorrect_variants:
+  - Star Link
+  - Starlink Subaru
+  usage_note: Subaru's in-vehicle multimedia and connected services brand. Unrelated to the satellite
+    service of a similar name.
+- official: Subaru Solterra
+  category: trim
+  incorrect_variants:
+  - Solterra EV Subaru
+default_warranty:
+- name: Basic Limited Warranty
+  years: 3
+  miles: 36000
+  description: Bumper-to-bumper coverage.
+- name: Powertrain Limited Warranty
+  years: 5
+  miles: 60000
+approved_awards: []
+required_disclaimers: []
+provenance:
+  source: Subaru publicly published product naming, transcribed 2026-07-28. Not reconciled with the current
+    OEM brand-style guide.
+  trust_level: sample_unverified
+  captured_at: '2026-07-28'
+  notes: Terminology checking only. Must be re-ingested from the OEM media site before use as substantiation.

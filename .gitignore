@@ -1,0 +1,25 @@
+.env
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+*.egg-info/
+dist/
+build/
+node_modules/
+.next/
+out/
+coverage/
+.DS_Store
+*.log
+/backend/.artifacts/
+
+# Local development database (SQLite). Never committed or deployed:
+# it holds real reviewed content and is meaningless outside one machine.
+backend/.data/
+*.db
+*.db-wal
+*.db-shm

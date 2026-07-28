@@ -1,0 +1,70 @@
+name: automotive-truth-engine
+
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_USER: ate
+      POSTGRES_PASSWORD: ate
+      POSTGRES_DB: ate
+    ports: ["5432:5432"]
+    volumes:
+      - ate_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ate -d ate"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  redis:
+    image: redis:7-alpine
+    ports: ["6379:6379"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  api:
+    build:
+      context: ./backend
+    env_file: [.env]
+    environment:
+      ATE_DATABASE_URL: postgresql+psycopg://ate:ate@db:5432/ate
+      ATE_REDIS_URL: redis://redis:6379/0
+      ATE_KNOWLEDGE_ROOT: /knowledge
+    ports: ["8000:8000"]
+    volumes:
+      - ./knowledge:/knowledge:ro
+    depends_on:
+      db: {condition: service_healthy}
+      redis: {condition: service_healthy}
+    command: >
+      sh -c "alembic upgrade head &&
+             python -m scripts.reindex_knowledge &&
+             uvicorn app.main:app --host 0.0.0.0 --port 8000"
+
+  worker:
+    build:
+      context: ./backend
+    env_file: [.env]
+    environment:
+      ATE_DATABASE_URL: postgresql+psycopg://ate:ate@db:5432/ate
+      ATE_REDIS_URL: redis://redis:6379/0
+      ATE_KNOWLEDGE_ROOT: /knowledge
+    volumes:
+      - ./knowledge:/knowledge:ro
+    depends_on:
+      api: {condition: service_started}
+    command: python -m app.workers.runner
+
+  web:
+    build:
+      context: ./frontend
+    environment:
+      NEXT_PUBLIC_API_BASE_URL: http://localhost:8000/api/v1
+    ports: ["3000:3000"]
+    depends_on: [api]
+
+volumes:
+  ate_pgdata:

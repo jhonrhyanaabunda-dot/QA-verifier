@@ -1,0 +1,70 @@
+# ---------------------------------------------------------------------------
+# Lincoln — brand-level OEM knowledge pack.
+#
+# Holds official naming, trademark usage, standard warranty coverage and required
+# disclaimers. Vehicle specifications live in ./specs/<year>-<model>.yaml.
+#
+# TRUST: `sample_unverified`. The product names below are the manufacturer's
+# publicly used marketing names, transcribed for terminology checking. They have
+# NOT been reconciled against the current OEM brand-style guide, so records here
+# can raise a terminology finding but can never substantiate a factual claim.
+# Re-ingest from the manufacturer's media site and raise trust_level to
+# `oem_official` before relying on this pack for verification.
+#
+# Schema: backend/app/modules/knowledge/schema.py::OEMBrandPack
+# ---------------------------------------------------------------------------
+schema_version: 1
+brand: Lincoln
+legal_name: The Lincoln Motor Company
+terminology:
+- official: Lincoln Co-Pilot360™
+  category: safety
+  trademark: ™
+  incorrect_variants:
+  - Co Pilot 360
+  - CoPilot360
+  - Lincoln CoPilot
+  usage_note: Hyphenated with a capital P. Append the version number where applicable.
+- official: Lincoln BlueCruise
+  category: technology
+  incorrect_variants:
+  - Blue Cruise
+  - Lincoln Blue-Cruise
+  usage_note: A hands-free highway driving assist feature operable only on prequalified roadways. Never
+    describe it as self-driving.
+- official: Lincoln Black Label
+  category: trim
+  incorrect_variants:
+  - Black-Label
+  - BlackLabel
+- official: Lincoln Embrace
+  category: technology
+  incorrect_variants:
+  - Embrace lighting
+- official: Revel® Audio
+  category: technology
+  trademark: ®
+  incorrect_variants:
+  - Revel sound system
+- official: Lincoln Way®
+  category: technology
+  trademark: ®
+  incorrect_variants:
+  - LincolnWay
+  - Lincoln-Way
+default_warranty:
+- name: New Vehicle Limited Warranty
+  years: 4
+  miles: 50000
+  description: Bumper-to-bumper coverage.
+- name: Powertrain Limited Warranty
+  years: 6
+  miles: 70000
+approved_awards: []
+required_disclaimers: []
+provenance:
+  source: Lincoln publicly published product naming, transcribed 2026-07-28. Not reconciled with the current
+    OEM brand-style guide.
+  trust_level: sample_unverified
+  captured_at: '2026-07-28'
+  notes: Terminology checking only. Must be re-ingested from the OEM media site before use as substantiation.

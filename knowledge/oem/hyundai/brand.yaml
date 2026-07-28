@@ -1,0 +1,71 @@
+# ---------------------------------------------------------------------------
+# Hyundai — brand-level OEM knowledge pack.
+#
+# Holds official naming, trademark usage, standard warranty coverage and required
+# disclaimers. Vehicle specifications live in ./specs/<year>-<model>.yaml.
+#
+# TRUST: `sample_unverified`. The product names below are the manufacturer's
+# publicly used marketing names, transcribed for terminology checking. They have
+# NOT been reconciled against the current OEM brand-style guide, so records here
+# can raise a terminology finding but can never substantiate a factual claim.
+# Re-ingest from the manufacturer's media site and raise trust_level to
+# `oem_official` before relying on this pack for verification.
+#
+# Schema: backend/app/modules/knowledge/schema.py::OEMBrandPack
+# ---------------------------------------------------------------------------
+schema_version: 1
+brand: Hyundai
+legal_name: Hyundai Motor America
+terminology:
+- official: Hyundai SmartSense
+  category: safety
+  incorrect_variants:
+  - Smart Sense
+  - Hyundai Smart-Sense
+  usage_note: Advanced driver assistance suite. One word, internal capital S.
+- official: HTRAC®
+  category: drivetrain
+  trademark: ®
+  incorrect_variants:
+  - H-TRAC
+  - Htrac AWD
+- official: Bluelink®
+  category: technology
+  trademark: ®
+  incorrect_variants:
+  - Blue Link
+  - BlueLink
+- official: Highway Driving Assist
+  category: safety
+  incorrect_variants:
+  - HDA
+  - Highway Drive Assist
+  usage_note: A driver assistance feature; never describe it as autonomous driving.
+- official: Hyundai Digital Key
+  category: technology
+  incorrect_variants:
+  - Digital Key Hyundai
+- official: IONIQ
+  category: trim
+  incorrect_variants:
+  - Ioniq
+  - ionic
+  - IONIC
+  usage_note: All caps. Not 'Ionic'.
+default_warranty:
+- name: New Vehicle Limited Warranty
+  years: 5
+  miles: 60000
+  description: Bumper-to-bumper coverage.
+- name: Powertrain Limited Warranty
+  years: 10
+  miles: 100000
+  description: Original owner only; transfers at reduced terms.
+approved_awards: []
+required_disclaimers: []
+provenance:
+  source: Hyundai publicly published product naming, transcribed 2026-07-28. Not reconciled with the current
+    OEM brand-style guide.
+  trust_level: sample_unverified
+  captured_at: '2026-07-28'
+  notes: Terminology checking only. Must be re-ingested from the OEM media site before use as substantiation.

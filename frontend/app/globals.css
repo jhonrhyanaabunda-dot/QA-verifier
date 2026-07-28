@@ -1,0 +1,98 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/*
+ * Light and dark are the same token names with different values, so every component
+ * is written once. The status hues are tuned per theme: the light-theme greens and
+ * reds are too dark to read on a dark surface, and the dark-theme versions are too
+ * pale on white — using one set for both is the most common way a "dark mode" ships
+ * with unreadable status text.
+ */
+
+@layer base {
+  :root {
+    --background: 0 0% 100%;
+    --foreground: 222 47% 11%;
+    --card: 0 0% 100%;
+    --card-foreground: 222 47% 11%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 222 47% 11%;
+    --primary: 222 47% 11%;
+    --primary-foreground: 210 40% 98%;
+    --secondary: 210 40% 96%;
+    --secondary-foreground: 222 47% 11%;
+    --muted: 210 40% 96%;
+    --muted-foreground: 215 16% 47%;
+    --accent: 210 40% 96%;
+    --accent-foreground: 222 47% 11%;
+    --destructive: 0 72% 45%;
+    --destructive-foreground: 210 40% 98%;
+    --border: 214 32% 91%;
+    --input: 214 32% 91%;
+    --ring: 222 47% 11%;
+    --radius: 0.6rem;
+
+    --status-verified: 142 71% 30%;
+    --status-false: 0 72% 45%;
+    --status-unsupported: 32 90% 36%;
+    --status-ambiguous: 220 9% 42%;
+    --status-outdated: 24 90% 38%;
+    --status-review: 193 82% 30%;
+  }
+
+  .dark {
+    --background: 224 47% 6%;
+    --foreground: 210 40% 96%;
+    --card: 224 40% 9%;
+    --card-foreground: 210 40% 96%;
+    --popover: 224 40% 9%;
+    --popover-foreground: 210 40% 96%;
+    --primary: 210 40% 96%;
+    --primary-foreground: 222 47% 11%;
+    --secondary: 217 33% 15%;
+    --secondary-foreground: 210 40% 96%;
+    --muted: 217 33% 15%;
+    --muted-foreground: 215 20% 65%;
+    --accent: 217 33% 17%;
+    --accent-foreground: 210 40% 96%;
+    --destructive: 0 74% 60%;
+    --destructive-foreground: 210 40% 98%;
+    --border: 217 33% 18%;
+    --input: 217 33% 18%;
+    --ring: 213 27% 70%;
+
+    --status-verified: 142 66% 55%;
+    --status-false: 0 84% 68%;
+    --status-unsupported: 38 92% 60%;
+    --status-ambiguous: 215 20% 65%;
+    --status-outdated: 27 90% 62%;
+    --status-review: 193 90% 62%;
+  }
+
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground antialiased;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  }
+
+  /* Verbatim quotes from the content under review and from evidence records are
+     rendered monospaced, so a reviewer can always tell quoted source text apart from
+     the engine's own prose. */
+  .verbatim {
+    @apply font-mono text-[0.8125rem] leading-relaxed;
+  }
+}
+
+@layer utilities {
+  .skeleton {
+    @apply relative overflow-hidden bg-muted;
+  }
+  .skeleton::after {
+    @apply absolute inset-0 -translate-x-full animate-shimmer bg-gradient-to-r from-transparent via-white/10 to-transparent;
+    content: "";
+  }
+}

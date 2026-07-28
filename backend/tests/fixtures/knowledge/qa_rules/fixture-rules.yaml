@@ -1,0 +1,47 @@
+# ---------------------------------------------------------------------------
+# FIXTURE — QA rule pack for the test/demo knowledge root.
+#
+# A deliberately small pack: enough rules to prove the declarative rule engine
+# works, without coupling the test suite to the production agency rule set (which
+# can change independently and would make tests brittle).
+# ---------------------------------------------------------------------------
+
+schema_version: 1
+id: fixture-rules
+name: "Fixture QA Rules"
+description: "Minimal rule pack exercising requires/forbids and content-type scoping."
+
+provenance:
+  source: "ATE test fixture"
+  trust_level: client_verified
+  captured_at: 2026-07-01
+  verified_by: "ATE fixture author"
+  verified_at: 2026-07-01
+
+rules:
+  - id: "disclaimer-monthly-payment"
+    description: >-
+      Any advertised monthly payment must be accompanied by a disclaimer covering
+      tax, title, license and credit approval.
+    severity: "CRITICAL"
+    trigger: "(?i)\\$\\s*\\d[\\d,]*\\s*(?:per\\s*month|/\\s*mo\\b|a\\s*month)"
+    requires: "(?i)(excludes tax|tax,?\\s*title|approved credit|see dealer for)"
+    recommendation: >-
+      Add the client's approved lease disclaimer immediately after the payment.
+
+  - id: "disclaimer-mpg"
+    description: "EPA fuel-economy figures must be labelled as EPA estimates."
+    severity: "HIGH"
+    trigger: "(?i)\\b\\d{1,3}\\s*mpg\\b"
+    requires: "(?i)(epa[- ]estimated|epa estimate|actual mileage will vary)"
+    recommendation: >-
+      Label the figure as an EPA estimate and add "Actual mileage will vary."
+
+  - id: "forbid-absolute-safety"
+    description: "Driver assistance must never be described as preventing accidents."
+    severity: "CRITICAL"
+    trigger: "(?i)(driver assist|safeguard|automatic emergency braking|lane centering)"
+    forbids: "(?i)(prevents? (?:all )?(?:accidents|collisions|crashes)|makes? (?:the )?(?:car|vehicle) safe)"
+    recommendation: >-
+      Describe the system as a driver aid. State that it does not replace safe
+      driving and cannot prevent all collisions.

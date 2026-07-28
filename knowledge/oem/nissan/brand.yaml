@@ -1,0 +1,74 @@
+# ---------------------------------------------------------------------------
+# Nissan — brand-level OEM knowledge pack.
+#
+# Holds official naming, trademark usage, standard warranty coverage and required
+# disclaimers. Vehicle specifications live in ./specs/<year>-<model>.yaml.
+#
+# TRUST: `sample_unverified`. The product names below are the manufacturer's
+# publicly used marketing names, transcribed for terminology checking. They have
+# NOT been reconciled against the current OEM brand-style guide, so records here
+# can raise a terminology finding but can never substantiate a factual claim.
+# Re-ingest from the manufacturer's media site and raise trust_level to
+# `oem_official` before relying on this pack for verification.
+#
+# Schema: backend/app/modules/knowledge/schema.py::OEMBrandPack
+# ---------------------------------------------------------------------------
+schema_version: 1
+brand: Nissan
+legal_name: Nissan North America, Inc.
+terminology:
+- official: Nissan Safety Shield® 360
+  category: safety
+  trademark: ®
+  incorrect_variants:
+  - Safety Shield 360
+  - Nissan Safety Shield
+  - SafetyShield 360
+  usage_note: Use the full name with the registered mark on first mention.
+- official: ProPILOT Assist
+  category: technology
+  incorrect_variants:
+  - Pro Pilot Assist
+  - Pro-Pilot
+  - ProPilot
+  usage_note: A hands-on driver assistance system. Never describe it as self-driving or autonomous.
+- official: Nissan Intelligent Mobility
+  category: technology
+  trademark: ®
+  incorrect_variants:
+  - Intelligent Mobility Nissan
+- official: Intelligent All-Wheel Drive
+  category: drivetrain
+  incorrect_variants:
+  - Intelligent AWD
+  - i-AWD
+- official: Xtronic CVT®
+  category: technology
+  trademark: ®
+  incorrect_variants:
+  - X-tronic
+  - Xtronic transmission
+  - XTRONIC
+- official: NissanConnect®
+  category: technology
+  trademark: ®
+  incorrect_variants:
+  - Nissan Connect
+  - NissanConnect Services
+default_warranty:
+- name: New Vehicle Limited Warranty
+  years: 3
+  miles: 36000
+  description: Bumper-to-bumper basic coverage.
+- name: Powertrain Limited Warranty
+  years: 5
+  miles: 60000
+  description: Covers engine, transmission and drivetrain components.
+approved_awards: []
+required_disclaimers: []
+provenance:
+  source: Nissan publicly published product naming, transcribed 2026-07-28. Not reconciled with the current
+    OEM brand-style guide.
+  trust_level: sample_unverified
+  captured_at: '2026-07-28'
+  notes: Terminology checking only. Must be re-ingested from the OEM media site before use as substantiation.

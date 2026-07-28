@@ -1,0 +1,73 @@
+# ---------------------------------------------------------------------------
+# Mercedes-Benz — brand-level OEM knowledge pack.
+#
+# Holds official naming, trademark usage, standard warranty coverage and required
+# disclaimers. Vehicle specifications live in ./specs/<year>-<model>.yaml.
+#
+# TRUST: `sample_unverified`. The product names below are the manufacturer's
+# publicly used marketing names, transcribed for terminology checking. They have
+# NOT been reconciled against the current OEM brand-style guide, so records here
+# can raise a terminology finding but can never substantiate a factual claim.
+# Re-ingest from the manufacturer's media site and raise trust_level to
+# `oem_official` before relying on this pack for verification.
+#
+# Schema: backend/app/modules/knowledge/schema.py::OEMBrandPack
+# ---------------------------------------------------------------------------
+schema_version: 1
+brand: Mercedes-Benz
+legal_name: Mercedes-Benz USA, LLC
+terminology:
+- official: Mercedes-Benz
+  category: brand
+  incorrect_variants:
+  - Mercedes Benz
+  - MercedesBenz
+  - Benz
+  usage_note: Always hyphenated. 'Benz' alone is not an approved brand reference.
+- official: MBUX
+  category: technology
+  incorrect_variants:
+  - M-BUX
+  - Mbux
+  - MB UX
+  usage_note: Mercedes-Benz User Experience infotainment system. Expand on first mention.
+- official: 4MATIC®
+  category: drivetrain
+  trademark: ®
+  incorrect_variants:
+  - 4-Matic
+  - 4Matic AWD
+  - Four-Matic
+- official: AMG®
+  category: trim
+  trademark: ®
+  incorrect_variants:
+  - A.M.G.
+  - amg
+  usage_note: Performance sub-brand. Always uppercase.
+- official: DISTRONIC®
+  category: safety
+  trademark: ®
+  incorrect_variants:
+  - Distronic Plus
+  - Distronic cruise
+  usage_note: Adaptive cruise control. Not an autonomous driving system.
+- official: EQ
+  category: technology
+  incorrect_variants:
+  - E-Q
+  - eq
+  usage_note: Electric vehicle product and technology brand.
+default_warranty:
+- name: New Vehicle Limited Warranty
+  years: 4
+  miles: 50000
+  description: Bumper-to-bumper coverage.
+approved_awards: []
+required_disclaimers: []
+provenance:
+  source: Mercedes-Benz publicly published product naming, transcribed 2026-07-28. Not reconciled with
+    the current OEM brand-style guide.
+  trust_level: sample_unverified
+  captured_at: '2026-07-28'
+  notes: Terminology checking only. Must be re-ingested from the OEM media site before use as substantiation.

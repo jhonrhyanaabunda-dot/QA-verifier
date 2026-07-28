@@ -1,0 +1,105 @@
+# ---------------------------------------------------------------------------
+# 2026 Subaru Crosstrek — SAMPLE SPECIFICATION PACK
+#
+# ⚠️  ILLUSTRATIVE VALUES. DO NOT CITE. DO NOT PUBLISH.
+#
+# Demonstrates the VehicleSpecPack schema and exercises retrieval/verification.
+# Figures have NOT been ingested from a Subaru specification feed. Because
+# `trust_level` is `sample_unverified`, every verdict citing this file is capped
+# at NEEDS_HUMAN_REVIEW with confidence ≤ 0.50.
+#
+# Schema: backend/app/modules/knowledge/schema.py::VehicleSpecPack
+# ---------------------------------------------------------------------------
+
+schema_version: 1
+year: 2026
+make: "Subaru"
+model: "Crosstrek"
+body_style: "Subcompact crossover"
+status: current
+
+provenance:
+  source: "ILLUSTRATIVE SAMPLE — not ingested from any Subaru specification feed."
+  trust_level: sample_unverified
+  captured_at: 2026-07-28
+  notes: "Placeholder pack. Replace wholesale during OEM feed onboarding."
+
+trims:
+  - name: "Base"
+    engine: "2.0-liter SUBARU BOXER four-cylinder"
+    horsepower: {value: 152, unit: "hp"}
+    torque: {value: 145, unit: "lb-ft"}
+    transmission: "Lineartronic continuously variable transmission"
+    drivetrain: ["Symmetrical All-Wheel Drive"]
+    fuel_type: "Regular unleaded gasoline"
+    fuel_economy_city: {value: 27, unit: "mpg", note: "EPA-estimated"}
+    fuel_economy_highway: {value: 34, unit: "mpg", note: "EPA-estimated"}
+    fuel_economy_combined: {value: 29, unit: "mpg", note: "EPA-estimated"}
+    towing_capacity: {value: 1500, unit: "lb", note: "when properly equipped"}
+    seating_capacity: {value: 5, unit: "seats"}
+    cargo_capacity: {value: 20.0, unit: "cu-ft", note: "behind rear seats"}
+    wheelbase: {value: 105.1, unit: "in"}
+    starting_msrp: {value: 26000, unit: "usd", note: "excludes destination"}
+    exterior_colors:
+      - "Crystal White Pearl"
+      - "Magnetite Gray Metallic"
+      - "Offshore Blue Metallic"
+      - "Sun Blaze Pearl"
+    interior_colors: ["Black"]
+    packages: []
+    standard_features:
+      - "Symmetrical All-Wheel Drive"
+      - "7-inch STARLINK multimedia system"
+      - "Roof rails"
+    driver_assistance:
+      - "EyeSight Driver Assist Technology"
+      - "Adaptive Cruise Control"
+      - "Pre-Collision Braking"
+      - "Lane Keep Assist"
+    safety_features:
+      - "Advanced Frontal Airbag System"
+      - "Rear Seat Reminder"
+    infotainment:
+      - "STARLINK Multimedia"
+      - "Apple CarPlay and Android Auto"
+
+  - name: "Wilderness"
+    engine: "2.5-liter SUBARU BOXER four-cylinder"
+    horsepower: {value: 182, unit: "hp"}
+    torque: {value: 178, unit: "lb-ft"}
+    transmission: "Lineartronic continuously variable transmission"
+    drivetrain: ["Symmetrical All-Wheel Drive"]
+    fuel_type: "Regular unleaded gasoline"
+    fuel_economy_city: {value: 25, unit: "mpg", note: "EPA-estimated"}
+    fuel_economy_highway: {value: 29, unit: "mpg", note: "EPA-estimated"}
+    fuel_economy_combined: {value: 27, unit: "mpg", note: "EPA-estimated"}
+    towing_capacity: {value: 3500, unit: "lb", note: "when properly equipped"}
+    seating_capacity: {value: 5, unit: "seats"}
+    cargo_capacity: {value: 19.9, unit: "cu-ft", note: "behind rear seats"}
+    wheelbase: {value: 105.1, unit: "in"}
+    starting_msrp: {value: 33000, unit: "usd", note: "excludes destination"}
+    exterior_colors:
+      - "Geyser Blue"
+      - "Crystal White Pearl"
+      - "Magnetite Gray Metallic"
+    interior_colors: ["StarTex Water-Repellent Upholstery"]
+    packages: ["Wilderness Option Package"]
+    standard_features:
+      - "Dual-function X-MODE"
+      - "9.8 inches of ground clearance"
+      - "All-terrain tires"
+    driver_assistance:
+      - "EyeSight Driver Assist Technology"
+    safety_features:
+      - "Advanced Frontal Airbag System"
+    infotainment:
+      - "11.6-inch STARLINK Multimedia Plus"
+
+warranty:
+  - name: "Basic Limited Warranty"
+    years: 3
+    miles: 36000
+    description: "Bumper-to-bumper coverage."
+  - name: "Powertrain Limited Warranty"
+    years: 5
+    miles: 60000

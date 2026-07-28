@@ -1,0 +1,67 @@
+# ---------------------------------------------------------------------------
+# FIXTURE — Aurora Motors (entirely fictional manufacturer).
+#
+# Exists so the pipeline can be exercised end to end against a knowledge base
+# that is internally complete and authoritative WITHOUT asserting anything about
+# a real manufacturer. Because Aurora is fictional, marking these records
+# `oem_official` is self-consistent rather than a false claim about the world.
+#
+# Used by: scripts/demo_offline.py and the test suite.
+# ---------------------------------------------------------------------------
+
+schema_version: 1
+brand: "Aurora"
+legal_name: "Aurora Motors North America, Inc."
+
+terminology:
+  - official: "Aurora SafeGuard 360®"
+    category: safety
+    trademark: "®"
+    incorrect_variants: ["SafeGuard360", "Safe Guard 360", "Aurora Safeguard"]
+    usage_note: >-
+      A driver assistance suite. Never describe it as autonomous, self-driving,
+      or as preventing collisions.
+
+  - official: "AuroraDrive AWD"
+    category: drivetrain
+    incorrect_variants: ["Aurora Drive AWD", "AuroraDrive All Wheel Drive"]
+
+  - official: "Aurora LinkOS"
+    category: technology
+    incorrect_variants: ["LinkOS Aurora", "Aurora Link OS", "AuroraConnect"]
+    usage_note: >-
+      AuroraConnect is the superseded name of this system and must not be used
+      for the 2026 model year or later.
+
+default_warranty:
+  - name: "New Vehicle Limited Warranty"
+    years: 4
+    miles: 50000
+    description: "Bumper-to-bumper coverage."
+  - name: "Powertrain Limited Warranty"
+    years: 6
+    miles: 70000
+
+approved_awards:
+  - "Aurora Vertex named 2026 Compact Crossover of the Year by the fictional Auto Press Guild, announced 2026-01-15."
+
+required_disclaimers:
+  - id: "aurora-safeguard"
+    text: >-
+      Aurora SafeGuard 360 is a driver assistance system. It does not replace safe
+      driving and cannot prevent all collisions. Always keep your hands on the wheel
+      and your eyes on the road.
+    applies_to: ["safety"]
+    mandatory: true
+    provenance:
+      source: "Aurora Motors dealer content standards (fixture)"
+      trust_level: oem_official
+      captured_at: 2026-01-15
+
+provenance:
+  source: "Fictional manufacturer created as a test fixture. Not a real company."
+  trust_level: oem_official
+  captured_at: 2026-01-15
+  verified_by: "ATE fixture author"
+  verified_at: 2026-01-15
+  notes: "Aurora Motors does not exist. Safe to treat as authoritative within tests."

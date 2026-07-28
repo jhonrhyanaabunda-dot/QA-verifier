@@ -1,0 +1,122 @@
+# ---------------------------------------------------------------------------
+# 2026 Toyota Camry — SAMPLE SPECIFICATION PACK
+#
+# ⚠️  ILLUSTRATIVE VALUES. DO NOT CITE. DO NOT PUBLISH.
+#
+# This file exists to demonstrate the VehicleSpecPack schema and to exercise the
+# retrieval and verification pipeline. The figures below have NOT been ingested
+# from a Toyota specification feed and must not be treated as substantiation.
+#
+# Because `provenance.trust_level` is `sample_unverified`, the verification
+# policy caps every verdict backed by this file at NEEDS_HUMAN_REVIEW and caps
+# confidence at 0.50 — the engine will not let this data masquerade as proof.
+#
+# To make this pack authoritative: replace the values from Toyota's official
+# specification feed, set `trust_level: oem_official`, and record the feed URL
+# and capture date in `provenance`.
+#
+# Schema: backend/app/modules/knowledge/schema.py::VehicleSpecPack
+# ---------------------------------------------------------------------------
+
+schema_version: 1
+year: 2026
+make: "Toyota"
+model: "Camry"
+body_style: "Midsize sedan"
+status: current
+
+provenance:
+  source: "ILLUSTRATIVE SAMPLE — not ingested from any Toyota specification feed."
+  trust_level: sample_unverified
+  captured_at: 2026-07-28
+  notes: >-
+    Placeholder pack. Replace wholesale during OEM feed onboarding. Any verdict
+    citing this file is capped at NEEDS_HUMAN_REVIEW by design.
+
+trims:
+  - name: "LE"
+    engine: "2.5-liter four-cylinder hybrid"
+    horsepower: {value: 225, unit: "hp", note: "combined system output, FWD"}
+    torque: {value: 163, unit: "lb-ft", note: "engine only"}
+    transmission: "electronically controlled continuously variable transmission"
+    drivetrain: ["FWD", "AWD"]
+    fuel_type: "Gasoline hybrid"
+    fuel_economy_city: {value: 53, unit: "mpg", note: "EPA-estimated, FWD"}
+    fuel_economy_highway: {value: 50, unit: "mpg", note: "EPA-estimated, FWD"}
+    fuel_economy_combined: {value: 51, unit: "mpg", note: "EPA-estimated, FWD"}
+    seating_capacity: {value: 5, unit: "seats"}
+    cargo_capacity: {value: 15.1, unit: "cu-ft"}
+    wheelbase: {value: 111.2, unit: "in"}
+    starting_msrp: {value: 29000, unit: "usd", note: "excludes destination"}
+    exterior_colors:
+      - "Wind Chill Pearl"
+      - "Midnight Black Metallic"
+      - "Celestial Silver Metallic"
+      - "Reservoir Blue"
+    interior_colors: ["Black", "Macadamia"]
+    packages: ["Convenience Package"]
+    standard_features:
+      - "8-inch Toyota Audio Multimedia touchscreen"
+      - "Wireless Apple CarPlay and Android Auto"
+      - "Dual-zone automatic climate control"
+    driver_assistance:
+      - "Toyota Safety Sense 3.0"
+      - "Pre-Collision System with Pedestrian Detection"
+      - "Full-Speed Range Dynamic Radar Cruise Control"
+      - "Lane Departure Alert with Steering Assist"
+    safety_features:
+      - "Ten airbags"
+      - "Star Safety System"
+    infotainment:
+      - "Toyota Audio Multimedia"
+      - "Six-speaker audio system"
+
+  - name: "XSE"
+    engine: "2.5-liter four-cylinder hybrid"
+    horsepower: {value: 232, unit: "hp", note: "combined system output, AWD"}
+    torque: {value: 163, unit: "lb-ft", note: "engine only"}
+    transmission: "electronically controlled continuously variable transmission"
+    drivetrain: ["FWD", "AWD"]
+    fuel_type: "Gasoline hybrid"
+    fuel_economy_city: {value: 48, unit: "mpg", note: "EPA-estimated, FWD"}
+    fuel_economy_highway: {value: 47, unit: "mpg", note: "EPA-estimated, FWD"}
+    fuel_economy_combined: {value: 47, unit: "mpg", note: "EPA-estimated, FWD"}
+    seating_capacity: {value: 5, unit: "seats"}
+    cargo_capacity: {value: 15.1, unit: "cu-ft"}
+    wheelbase: {value: 111.2, unit: "in"}
+    starting_msrp: {value: 34000, unit: "usd", note: "excludes destination"}
+    exterior_colors:
+      - "Wind Chill Pearl"
+      - "Supersonic Red"
+      - "Midnight Black Metallic"
+      - "Ocean Gem"
+    interior_colors: ["Black", "Red"]
+    packages: ["Premium Plus Package", "Panoramic Roof Package"]
+    standard_features:
+      - "12.3-inch Toyota Audio Multimedia touchscreen"
+      - "Sport-tuned suspension"
+      - "Heated front seats"
+    optional_features:
+      - "JBL Premium Audio"
+      - "Panoramic glass roof"
+    driver_assistance:
+      - "Toyota Safety Sense 3.0"
+      - "Blind Spot Monitor with Rear Cross-Traffic Alert"
+    safety_features:
+      - "Ten airbags"
+    infotainment:
+      - "Toyota Audio Multimedia"
+      - "Wireless charging"
+
+warranty:
+  - name: "Basic Limited Warranty"
+    years: 3
+    miles: 36000
+    description: "Bumper-to-bumper coverage."
+  - name: "Powertrain Limited Warranty"
+    years: 5
+    miles: 60000
+  - name: "Hybrid System Limited Warranty"
+    years: 8
+    miles: 100000
+    description: "Applies to hybrid-specific components."

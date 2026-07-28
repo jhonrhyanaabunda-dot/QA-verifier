@@ -1,0 +1,127 @@
+# ---------------------------------------------------------------------------
+# Agency-wide QA rules.
+#
+# Declarative house rules applied to every client. A rule fires when `trigger`
+# matches the document and either `requires` is absent or `forbids` is present.
+# Client rules with the same id override these (see KnowledgeRepository.qa_rules).
+#
+# Schema: backend/app/modules/knowledge/schema.py::QARulePack
+# ---------------------------------------------------------------------------
+
+schema_version: 1
+id: agency-global
+name: "Agency Global QA Rules"
+description: >-
+  Baseline compliance rules the agency applies to all automotive content before
+  publication, derived from FTC advertising guidance and internal QA policy.
+
+provenance:
+  source: "Agency QA policy handbook, revision 2026.2"
+  trust_level: client_verified
+  captured_at: 2026-07-28
+  verified_by: "Automotive QA Lead"
+  verified_at: 2026-07-28
+
+rules:
+  - id: "disclaimer-monthly-payment"
+    description: >-
+      Any advertised monthly payment must be accompanied by a disclaimer covering
+      tax, title, license, dealer fees and credit approval.
+    severity: "CRITICAL"
+    applies_to_content_types: []
+    trigger: "(?i)\\$\\s*\\d[\\d,]*\\s*(?:per\\s*month|/\\s*mo\\b|a\\s*month)"
+    requires: "(?i)(tax,?\\s*title|excludes tax|approved credit|see dealer for details)"
+    recommendation: >-
+      Add the client's approved lease or finance disclaimer immediately after the
+      payment. A payment published without its disclaimer is an advertising
+      violation, not a style issue.
+
+  - id: "disclaimer-apr"
+    description: "Any advertised APR must be paired with a credit-approval disclaimer."
+    severity: "CRITICAL"
+    applies_to_content_types: []
+    trigger: "(?i)\\d+(?:\\.\\d+)?\\s*%\\s*apr"
+    requires: "(?i)(approved credit|not all buyers|qualified buyers|see dealer)"
+    recommendation: >-
+      Append the standard finance disclaimer stating that the rate requires
+      approved credit and that not all buyers will qualify.
+
+  - id: "disclaimer-mpg"
+    description: "EPA fuel-economy figures must be labelled as EPA estimates."
+    severity: "HIGH"
+    applies_to_content_types: []
+    trigger: "(?i)\\b\\d{1,3}\\s*mpg(?:e)?\\b"
+    requires: "(?i)(epa[- ]estimated|epa estimate|actual mileage will vary|for comparison purposes)"
+    recommendation: >-
+      Label the figure as an EPA estimate and add "Actual mileage will vary."
+      Publishing a bare MPG number implies a guarantee the OEM does not make.
+
+  - id: "disclaimer-towing"
+    description: "Towing capacity claims must reference proper equipment and configuration."
+    severity: "CRITICAL"
+    applies_to_content_types: []
+    trigger: "(?i)\\btow(?:ing)?\\b[^.]{0,60}\\d[\\d,]{2,}\\s*(?:lbs?|pounds)"
+    requires: "(?i)(when properly equipped|proper equipment|see owner'?s manual|maximum towing capacity)"
+    recommendation: >-
+      Add "when properly equipped" and reference the owner's manual. Towing claims
+      carry physical risk and are the most heavily scrutinised capability claim.
+
+  - id: "forbid-guaranteed-approval"
+    description: "Credit approval may never be described as guaranteed."
+    severity: "CRITICAL"
+    applies_to_content_types: []
+    trigger: "(?i)\\bcredit\\b|\\bfinanc"
+    forbids: "(?i)(guaranteed approval|everyone (?:is )?approved|approval guaranteed|no credit check)"
+    recommendation: >-
+      Replace with "All credit applications considered" or "Apply for financing".
+      Guaranteed-approval language is prohibited under lending advertising rules.
+
+  - id: "forbid-absolute-safety"
+    description: "Safety systems must never be described as preventing accidents."
+    severity: "CRITICAL"
+    applies_to_content_types: []
+    trigger: "(?i)(driver assist|safety system|automatic emergency braking|lane keep|adaptive cruise|eyesight|pro ?pilot|co-?pilot ?360)"
+    forbids: "(?i)(prevents? (?:all )?(?:accidents|collisions|crashes)|will (?:not|never) (?:crash|collide)|makes? (?:the )?(?:car|vehicle) safe)"
+    recommendation: >-
+      Describe the system as a driver aid that assists the driver. State that it
+      does not replace safe driving and cannot prevent all collisions.
+
+  - id: "forbid-unqualified-best-in-class"
+    description: "Best-in-class claims require a cited, dated third-party source."
+    severity: "HIGH"
+    applies_to_content_types: []
+    trigger: "(?i)best[- ]in[- ]class"
+    requires: "(?i)(based on|according to|as of|source:|segment defined)"
+    recommendation: >-
+      Either cite the comparison set, source and date, or remove the claim. An
+      unqualified best-in-class assertion is unsubstantiated advertising.
+
+  - id: "forbid-competitor-disparagement"
+    description: "Competitors may not be named in a disparaging comparison."
+    severity: "HIGH"
+    applies_to_content_types: []
+    trigger: "(?i)(compared to|better than|outperforms|beats the)"
+    forbids: "(?i)(unreliable|junk|garbage|inferior|cheaply made|falls apart)"
+    recommendation: >-
+      Rewrite the comparison around verifiable specification differences and drop
+      the pejorative characterisation.
+
+  - id: "require-model-year"
+    description: "Vehicle specification claims must state the model year."
+    severity: "MEDIUM"
+    applies_to_content_types: ["VEHICLE_RESEARCH_PAGE", "MODEL_COMPARISON_PAGE", "BLOG_ARTICLE"]
+    trigger: "(?i)\\b\\d{2,3}\\s*(?:horsepower|hp)\\b"
+    requires: "(?i)\\b20[2-4]\\d\\b"
+    recommendation: >-
+      Add the model year to the vehicle reference. Specifications change year to
+      year, so a year-less spec claim cannot be verified against any spec pack.
+
+  - id: "forbid-price-without-msrp-context"
+    description: "A bare price figure must identify what the figure represents."
+    severity: "HIGH"
+    applies_to_content_types: []
+    trigger: "(?i)\\bstarting at\\s*\\$"
+    requires: "(?i)(msrp|manufacturer'?s suggested retail price|excludes destination|plus destination)"
+    recommendation: >-
+      State whether the figure is MSRP and whether destination charges are
+      included. "Starting at $X" alone is ambiguous and legally risky.

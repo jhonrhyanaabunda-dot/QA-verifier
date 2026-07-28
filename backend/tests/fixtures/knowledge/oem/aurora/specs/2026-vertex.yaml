@@ -1,0 +1,107 @@
+# ---------------------------------------------------------------------------
+# FIXTURE — 2026 Aurora Vertex specification pack (fictional vehicle).
+#
+# Authoritative within the fixture world: `oem_official` trust means claims that
+# match these figures can legitimately reach VERIFIED, which is what lets the
+# demo and the tests exercise the full status range rather than only the
+# degraded paths.
+# ---------------------------------------------------------------------------
+
+schema_version: 1
+year: 2026
+make: "Aurora"
+model: "Vertex"
+body_style: "Compact crossover"
+status: current
+
+provenance:
+  source: "Aurora Motors 2026 Vertex product specification sheet (fixture)"
+  trust_level: oem_official
+  captured_at: 2026-01-15
+  verified_by: "ATE fixture author"
+  verified_at: 2026-01-15
+
+trims:
+  - name: "Base"
+    engine: "2.0-liter turbocharged four-cylinder"
+    horsepower: {value: 201, unit: "hp"}
+    torque: {value: 195, unit: "lb-ft"}
+    transmission: "eight-speed automatic transmission"
+    drivetrain: ["FWD", "AuroraDrive AWD"]
+    fuel_type: "Regular unleaded gasoline"
+    fuel_economy_city: {value: 28, unit: "mpg", note: "EPA-estimated, FWD"}
+    fuel_economy_highway: {value: 35, unit: "mpg", note: "EPA-estimated, FWD"}
+    fuel_economy_combined: {value: 31, unit: "mpg", note: "EPA-estimated, FWD"}
+    towing_capacity: {value: 2000, unit: "lb", note: "when properly equipped"}
+    seating_capacity: {value: 5, unit: "seats"}
+    cargo_capacity: {value: 24.6, unit: "cu-ft", note: "behind the second row"}
+    wheelbase: {value: 106.4, unit: "in"}
+    starting_msrp: {value: 28400, unit: "usd", note: "excludes destination charge"}
+    exterior_colors:
+      - "Glacier White Pearl"
+      - "Basalt Gray Metallic"
+      - "Harbor Blue Metallic"
+      - "Solar Amber"
+    interior_colors: ["Charcoal", "Sandstone"]
+    packages: ["Cold Weather Package", "Convenience Package"]
+    standard_features:
+      - "10.1-inch Aurora LinkOS touchscreen"
+      - "Wireless smartphone integration"
+      - "Dual-zone automatic climate control"
+    optional_features:
+      - "Panoramic glass roof"
+      - "Hands-free power liftgate"
+    driver_assistance:
+      - "Aurora SafeGuard 360"
+      - "Adaptive Cruise Control"
+      - "Lane Centering Assist"
+      - "Automatic Emergency Braking with Pedestrian Detection"
+    safety_features:
+      - "Eight airbags"
+      - "Rear Occupant Alert"
+    infotainment:
+      - "Aurora LinkOS"
+      - "Six-speaker audio system"
+
+  - name: "Sport"
+    engine: "2.5-liter turbocharged four-cylinder"
+    horsepower: {value: 258, unit: "hp"}
+    torque: {value: 273, unit: "lb-ft"}
+    transmission: "eight-speed automatic transmission"
+    drivetrain: ["AuroraDrive AWD"]
+    fuel_type: "Premium unleaded gasoline"
+    fuel_economy_city: {value: 24, unit: "mpg", note: "EPA-estimated"}
+    fuel_economy_highway: {value: 30, unit: "mpg", note: "EPA-estimated"}
+    fuel_economy_combined: {value: 26, unit: "mpg", note: "EPA-estimated"}
+    towing_capacity: {value: 3500, unit: "lb", note: "when properly equipped"}
+    seating_capacity: {value: 5, unit: "seats"}
+    cargo_capacity: {value: 24.6, unit: "cu-ft", note: "behind the second row"}
+    wheelbase: {value: 106.4, unit: "in"}
+    starting_msrp: {value: 36900, unit: "usd", note: "excludes destination charge"}
+    exterior_colors:
+      - "Glacier White Pearl"
+      - "Obsidian Black"
+      - "Signal Red"
+    interior_colors: ["Charcoal with red stitching"]
+    packages: ["Track Package", "Cold Weather Package"]
+    standard_features:
+      - "12.3-inch Aurora LinkOS touchscreen"
+      - "Sport-tuned adaptive suspension"
+      - "Heated and ventilated front seats"
+    driver_assistance:
+      - "Aurora SafeGuard 360"
+      - "Blind Spot Monitor with Rear Cross-Traffic Alert"
+    safety_features:
+      - "Eight airbags"
+    infotainment:
+      - "Aurora LinkOS"
+      - "Twelve-speaker premium audio"
+
+warranty:
+  - name: "New Vehicle Limited Warranty"
+    years: 4
+    miles: 50000
+    description: "Bumper-to-bumper coverage."
+  - name: "Powertrain Limited Warranty"
+    years: 6
+    miles: 70000

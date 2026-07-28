@@ -1,0 +1,69 @@
+# ---------------------------------------------------------------------------
+# BMW — brand-level OEM knowledge pack.
+#
+# Holds official naming, trademark usage, standard warranty coverage and required
+# disclaimers. Vehicle specifications live in ./specs/<year>-<model>.yaml.
+#
+# TRUST: `sample_unverified`. The product names below are the manufacturer's
+# publicly used marketing names, transcribed for terminology checking. They have
+# NOT been reconciled against the current OEM brand-style guide, so records here
+# can raise a terminology finding but can never substantiate a factual claim.
+# Re-ingest from the manufacturer's media site and raise trust_level to
+# `oem_official` before relying on this pack for verification.
+#
+# Schema: backend/app/modules/knowledge/schema.py::OEMBrandPack
+# ---------------------------------------------------------------------------
+schema_version: 1
+brand: BMW
+legal_name: BMW of North America, LLC
+terminology:
+- official: BMW xDrive
+  category: drivetrain
+  incorrect_variants:
+  - X-Drive
+  - xdrive
+  - BMW X-Drive
+  usage_note: BMW's intelligent all-wheel-drive system. Lowercase x, capital D.
+- official: BMW iDrive
+  category: technology
+  incorrect_variants:
+  - I-Drive
+  - idrive
+  - BMW I Drive
+- official: Active Driving Assistant
+  category: safety
+  incorrect_variants:
+  - Active Drive Assistant
+  - BMW Driving Assistant Pro
+  usage_note: Never describe as autonomous driving.
+- official: BMW TwinPower Turbo
+  category: technology
+  incorrect_variants:
+  - Twin Power Turbo
+  - Twin-Power Turbo
+- official: BMW Ultimate Care
+  category: service
+  incorrect_variants:
+  - BMW Ultimate Service
+- official: Sports Activity Vehicle
+  category: body_style
+  incorrect_variants:
+  - SUV BMW X5
+  - sport activity vehicle
+  usage_note: BMW designates its X models Sports Activity Vehicles (SAV), not SUVs.
+default_warranty:
+- name: New Vehicle Limited Warranty
+  years: 4
+  miles: 50000
+  description: Bumper-to-bumper coverage.
+- name: Rust Perforation Limited Warranty
+  years: 12
+  description: Unlimited mileage.
+approved_awards: []
+required_disclaimers: []
+provenance:
+  source: BMW publicly published product naming, transcribed 2026-07-28. Not reconciled with the current
+    OEM brand-style guide.
+  trust_level: sample_unverified
+  captured_at: '2026-07-28'
+  notes: Terminology checking only. Must be re-ingested from the OEM media site before use as substantiation.

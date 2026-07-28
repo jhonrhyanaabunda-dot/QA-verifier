@@ -1,0 +1,21 @@
+# Keep the serverless bundle small and the build reproducible.
+backend/tests/
+backend/.venv/
+backend/.artifacts/
+backend/alembic/
+**/__pycache__/
+**/*.pyc
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+docs/
+docker-compose.yml
+backend/Dockerfile
+frontend/Dockerfile
+
+# Local development database (SQLite). Never committed or deployed:
+# it holds real reviewed content and is meaningless outside one machine.
+backend/.data/
+*.db
+*.db-wal
+*.db-shm

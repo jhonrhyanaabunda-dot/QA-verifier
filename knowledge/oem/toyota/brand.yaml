@@ -1,0 +1,75 @@
+# ---------------------------------------------------------------------------
+# Toyota — brand-level OEM knowledge pack.
+#
+# Holds official naming, trademark usage, standard warranty coverage and required
+# disclaimers. Vehicle specifications live in ./specs/<year>-<model>.yaml.
+#
+# TRUST: `sample_unverified`. The product names below are the manufacturer's
+# publicly used marketing names, transcribed for terminology checking. They have
+# NOT been reconciled against the current OEM brand-style guide, so records here
+# can raise a terminology finding but can never substantiate a factual claim.
+# Re-ingest from the manufacturer's media site and raise trust_level to
+# `oem_official` before relying on this pack for verification.
+#
+# Schema: backend/app/modules/knowledge/schema.py::OEMBrandPack
+# ---------------------------------------------------------------------------
+schema_version: 1
+brand: Toyota
+legal_name: Toyota Motor North America, Inc.
+terminology:
+- official: Toyota Safety Sense™
+  category: safety
+  trademark: ™
+  incorrect_variants:
+  - Toyota Safety Sense
+  - TSS
+  - Safety Sense Toyota
+  usage_note: Append the generation number when specifying a vehicle, e.g. Toyota Safety Sense 3.0.
+- official: Toyota Hybrid System
+  category: technology
+  incorrect_variants:
+  - Hybrid Synergy Drive Toyota
+  - THS
+- official: Dynamic Torque Vectoring AWD
+  category: drivetrain
+  incorrect_variants:
+  - Torque Vector AWD
+  - DTV-AWD
+- official: Toyota Audio Multimedia
+  category: technology
+  incorrect_variants:
+  - Toyota Entune
+  - Entune
+  usage_note: Entune is a superseded system name; do not use it for current model years.
+- official: ToyotaCare
+  category: service
+  incorrect_variants:
+  - Toyota Care
+  - Toyota-Care
+  usage_note: No-cost maintenance plan. One word, internal capital C.
+- official: Star Safety System™
+  category: safety
+  trademark: ™
+  incorrect_variants:
+  - Star Safety
+  - Toyota Star System
+default_warranty:
+- name: Basic Limited Warranty
+  years: 3
+  miles: 36000
+  description: Bumper-to-bumper coverage.
+- name: Powertrain Limited Warranty
+  years: 5
+  miles: 60000
+- name: Hybrid System Limited Warranty
+  years: 8
+  miles: 100000
+  description: Applies to hybrid-specific components.
+approved_awards: []
+required_disclaimers: []
+provenance:
+  source: Toyota publicly published product naming, transcribed 2026-07-28. Not reconciled with the current
+    OEM brand-style guide.
+  trust_level: sample_unverified
+  captured_at: '2026-07-28'
+  notes: Terminology checking only. Must be re-ingested from the OEM media site before use as substantiation.

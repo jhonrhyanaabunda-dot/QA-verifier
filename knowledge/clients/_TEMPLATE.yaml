@@ -1,0 +1,208 @@
+# ---------------------------------------------------------------------------
+# Dealership profile template.
+#
+# Copy to knowledge/clients/<slug>.yaml, fill in, then:
+#   python -m scripts.validate_knowledge     # schema check
+#   python -m scripts.reindex_knowledge      # load into Postgres + pgvector
+#
+# Files beginning with "_" are skipped by the loader, so this template never
+# enters the index. Schema: backend/app/modules/knowledge/schema.py::ClientProfile
+#
+# Every key is documented in docs/KNOWLEDGE_BASE.md.
+# ---------------------------------------------------------------------------
+
+schema_version: 1
+
+# `slug` is the tenant key. Lowercase, hyphenated, stable forever — it appears in
+# report locators and audit records, so renaming it breaks historical traceability.
+slug: example-dealer-slug
+name: "Example Dealership Name"
+
+# Exactly one franchised manufacturer. A rooftop selling two franchises gets two
+# profiles; the engine refuses to check content against a brand outside this scope.
+brand: "Toyota"
+dealer_group: null
+website: null
+
+# active | pending_intake | archived
+status: pending_intake
+
+# Provenance is mandatory. trust_level drives the confidence ceiling and whether
+# records here may ever produce a VERIFIED verdict.
+#   oem_official | oem_press | client_verified | client_supplied | sample_unverified
+# `client_verified` additionally requires `verified_by`.
+provenance:
+  source: "Client intake form 2026-07-28, countersigned by the dealer's marketing director"
+  trust_level: client_supplied
+  captured_at: 2026-07-28
+  verified_by: null
+  verified_at: null
+  notes: null
+
+locations:
+  - label: "Main"
+    address:
+      street: "1234 Example Boulevard"
+      street2: null
+      city: "Springfield"
+      state: "IL"
+      postal_code: "62701"
+      country: "US"
+    phones:
+      main: "(555) 555-0100"
+      sales: "(555) 555-0101"
+      service: "(555) 555-0102"
+      parts: "(555) 555-0103"
+      finance: "(555) 555-0104"
+    hours:
+      sales:
+        - {day: "monday", open: "09:00", close: "19:00"}
+        - {day: "sunday", closed: true}
+      service:
+        - {day: "monday", open: "07:00", close: "18:00"}
+      parts: []
+      finance: []
+
+departments:
+  - name: "Sales"
+    phone: "(555) 555-0101"
+    email: "sales@example.com"
+    manager: null
+    description: "New and pre-owned vehicle sales"
+    services: ["New vehicle sales", "Pre-owned sales", "Trade appraisal"]
+
+# --- Commercial records -----------------------------------------------------
+# Availability claims are checked against `inventory`; `as_of` is mandatory
+# because inventory truth decays within hours.
+inventory:
+  - stock_number: "T26001"
+    vin: null
+    year: 2026
+    make: "Toyota"
+    model: "Camry"
+    trim: "XSE"
+    exterior_color: "Wind Chill Pearl"
+    interior_color: "Black"
+    status: "in_stock"          # in_stock | in_transit | on_order | sold
+    quantity: 3
+    msrp: 34000.00
+    dealer_price: null
+    packages: []
+    as_of: 2026-07-28
+    provenance:
+      source: "DMS inventory export 2026-07-28T06:00Z"
+      trust_level: client_supplied
+      captured_at: 2026-07-28
+
+lease_offers:
+  - year: 2026
+    make: "Toyota"
+    model: "Camry"
+    trim: "LE"
+    monthly_payment: 329.00
+    term_months: 36
+    due_at_signing: 3499.00
+    annual_mileage: 10000
+    residual_value: null
+    money_factor: null
+    security_deposit: 0
+    tier_requirement: "Tier 1+ credit approval through Toyota Financial Services"
+    stock_restriction: "Applies to in-stock units only."
+    effective:
+      start: 2026-07-01
+      end: 2026-07-31
+    disclaimer_ids: ["lease-standard"]
+    provenance:
+      source: "July 2026 regional offer sheet"
+      trust_level: client_supplied
+      captured_at: 2026-07-01
+
+finance_offers:
+  - year: 2026
+    make: "Toyota"
+    model: "Camry"
+    trim: null
+    apr: 2.9
+    term_months: 60
+    cash_back: 500.00
+    down_payment: null
+    tier_requirement: "Tier 1 credit approval"
+    effective:
+      start: 2026-07-01
+      end: 2026-07-31
+    disclaimer_ids: ["finance-standard"]
+    provenance:
+      source: "July 2026 regional offer sheet"
+      trust_level: client_supplied
+      captured_at: 2026-07-01
+
+# Dealer add-ons are tracked separately from factory options so the hallucination
+# detector can tell a fabricated factory package from a legitimate dealer package.
+dealer_installed_packages:
+  - name: "Protection Plus Package"
+    price: 899.00
+    contents: ["Paint sealant", "Fabric protection", "Door edge guards"]
+    applies_to: []
+    description: "Dealer-installed appearance protection"
+    provenance:
+      source: "Client intake form 2026-07-28"
+      trust_level: client_supplied
+
+# --- Editorial policy -------------------------------------------------------
+approved_marketing_language:
+  - "Family-owned and operated since 1998"
+  - "Serving Springfield and the surrounding communities"
+
+prohibited_language:
+  - "lowest prices in the state"
+  - "guaranteed approval"
+
+required_disclaimers:
+  - id: "lease-standard"
+    text: >-
+      Lease payment excludes tax, title, license and dealer fees. Offer requires
+      approved credit. See dealer for complete details. Offer ends 07/31/2026.
+    applies_to: ["lease_offer"]
+    mandatory: true
+    provenance:
+      source: "Client legal review 2026-07-01"
+      trust_level: client_supplied
+
+  - id: "finance-standard"
+    text: >-
+      APR offer requires approved credit through the captive lender. Not all
+      buyers will qualify. See dealer for complete details.
+    applies_to: ["finance_offer"]
+    mandatory: true
+    provenance:
+      source: "Client legal review 2026-07-01"
+      trust_level: client_supplied
+
+approved_ctas:
+  - "Schedule your test drive"
+  - "Check availability"
+  - "Get your trade appraisal"
+
+style_guide:
+  tone: "Helpful, factual, locally grounded. Never high-pressure."
+  reading_level: "US grade 8"
+  preferred_terms:
+    "pre-owned": "used"
+    "auto": "vehicle"
+  prohibited_terms: ["cheap", "unbeatable"]
+  capitalization_rules:
+    - "Trim names are title case and match the OEM spec sheet exactly."
+  notes:
+    - "Always pair a monthly payment with the applicable lease disclaimer."
+
+# Declarative client rules. `trigger` arms the rule; `requires`/`forbids` decide it.
+qa_rules:
+  - id: "client-cta-required"
+    description: "Every landing page must close with an approved call to action."
+    severity: "MEDIUM"
+    applies_to_content_types: ["LANDING_PAGE"]
+    trigger: ".*"
+    requires: "(?i)(schedule your test drive|check availability|get your trade appraisal)"
+    recommendation: "Add one of the client's approved CTAs to the closing section."
+
+intake_gaps: []

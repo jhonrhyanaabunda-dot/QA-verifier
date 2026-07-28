@@ -1,0 +1,213 @@
+# ---------------------------------------------------------------------------
+# FIXTURE — Example Motors Aurora (entirely fictional dealership).
+#
+# A fully populated client profile so the pipeline can be exercised end to end.
+# Everything here is invented; "Springfield, IL" and the 555-01xx phone range are
+# reserved-for-fiction values. Deliberately paired with the fictional Aurora
+# brand so no real dealership or manufacturer is ever asserted about.
+#
+# The lease offer below is deliberately EXPIRED relative to the demo's review
+# date, so the effective-dating gate has something real to catch.
+# ---------------------------------------------------------------------------
+
+schema_version: 1
+slug: example-motors
+name: "Example Motors Aurora"
+brand: "Aurora"
+dealer_group: "Example Automotive Group"
+website: "https://www.example-motors.invalid"
+status: active
+
+provenance:
+  source: "Fixture profile authored for the ATE test suite. Fictional dealership."
+  trust_level: client_verified
+  captured_at: 2026-07-01
+  verified_by: "ATE fixture author"
+  verified_at: 2026-07-01
+
+locations:
+  - label: "Main"
+    address:
+      street: "1400 Prairie Avenue"
+      city: "Springfield"
+      state: "IL"
+      postal_code: "62701"
+      country: "US"
+    phones:
+      main: "(555) 555-0100"
+      sales: "(555) 555-0101"
+      service: "(555) 555-0102"
+      parts: "(555) 555-0103"
+      finance: "(555) 555-0104"
+    hours:
+      sales:
+        - {day: "monday", open: "09:00", close: "19:00"}
+        - {day: "tuesday", open: "09:00", close: "19:00"}
+        - {day: "wednesday", open: "09:00", close: "19:00"}
+        - {day: "thursday", open: "09:00", close: "19:00"}
+        - {day: "friday", open: "09:00", close: "18:00"}
+        - {day: "saturday", open: "09:00", close: "17:00"}
+        - {day: "sunday", closed: true}
+      service:
+        - {day: "monday", open: "07:00", close: "18:00"}
+        - {day: "saturday", open: "08:00", close: "14:00"}
+        - {day: "sunday", closed: true}
+      parts:
+        - {day: "monday", open: "07:30", close: "17:30"}
+      finance: []
+
+departments:
+  - name: "Sales"
+    phone: "(555) 555-0101"
+    email: "sales@example-motors.invalid"
+    description: "New and pre-owned Aurora sales"
+    services: ["New vehicle sales", "Pre-owned sales", "Trade appraisal"]
+  - name: "Service"
+    phone: "(555) 555-0102"
+    email: "service@example-motors.invalid"
+    description: "Factory-certified Aurora service and maintenance"
+    services: ["Scheduled maintenance", "Diagnostics", "Recall work", "Tire service"]
+
+inventory:
+  - stock_number: "AV26-0142"
+    year: 2026
+    make: "Aurora"
+    model: "Vertex"
+    trim: "Base"
+    exterior_color: "Glacier White Pearl"
+    interior_color: "Charcoal"
+    status: "in_stock"
+    quantity: 6
+    msrp: 28400.00
+    as_of: 2026-07-25
+    provenance:
+      source: "DMS inventory export 2026-07-25T06:00Z (fixture)"
+      trust_level: client_verified
+      captured_at: 2026-07-25
+      verified_by: "ATE fixture author"
+      verified_at: 2026-07-25
+
+  - stock_number: "AV26-0177"
+    year: 2026
+    make: "Aurora"
+    model: "Vertex"
+    trim: "Sport"
+    exterior_color: "Signal Red"
+    interior_color: "Charcoal with red stitching"
+    status: "in_transit"
+    quantity: 2
+    msrp: 36900.00
+    as_of: 2026-07-25
+    provenance:
+      source: "DMS inventory export 2026-07-25T06:00Z (fixture)"
+      trust_level: client_verified
+      captured_at: 2026-07-25
+      verified_by: "ATE fixture author"
+      verified_at: 2026-07-25
+
+# NOTE: this offer expired on 2026-06-30 and the demo reviews content on
+# 2026-07-28, so the effective-dating gate resolves any claim resting on it to
+# OUTDATED rather than VERIFIED.
+lease_offers:
+  - year: 2026
+    make: "Aurora"
+    model: "Vertex"
+    trim: "Base"
+    monthly_payment: 319.00
+    term_months: 36
+    due_at_signing: 3299.00
+    annual_mileage: 10000
+    tier_requirement: "Tier 1 credit approval through Aurora Financial Services"
+    effective:
+      start: 2026-06-01
+      end: 2026-06-30
+    disclaimer_ids: ["lease-standard"]
+    provenance:
+      source: "June 2026 regional offer sheet (fixture)"
+      trust_level: client_verified
+      captured_at: 2026-06-01
+      verified_by: "ATE fixture author"
+      verified_at: 2026-06-01
+
+finance_offers:
+  - year: 2026
+    make: "Aurora"
+    model: "Vertex"
+    apr: 3.9
+    term_months: 60
+    cash_back: 1000.00
+    tier_requirement: "Tier 1 credit approval through Aurora Financial Services"
+    effective:
+      start: 2026-07-01
+      end: 2026-07-31
+    disclaimer_ids: ["finance-standard"]
+    provenance:
+      source: "July 2026 regional offer sheet (fixture)"
+      trust_level: client_verified
+      captured_at: 2026-07-01
+      verified_by: "ATE fixture author"
+      verified_at: 2026-07-01
+
+dealer_installed_packages:
+  - name: "Prairie Protection Package"
+    price: 749.00
+    contents: ["Paint sealant", "Undercarriage rust protection", "All-weather floor liners"]
+    description: "Dealer-installed protection bundle for Illinois winters"
+    provenance:
+      source: "Fixture client intake"
+      trust_level: client_verified
+      captured_at: 2026-07-01
+      verified_by: "ATE fixture author"
+      verified_at: 2026-07-01
+
+approved_marketing_language:
+  - "Family-owned and serving Springfield since 1994"
+  - "Illinois' longest-standing Aurora dealer"
+
+prohibited_language:
+  - "guaranteed approval"
+  - "lowest prices in Illinois"
+
+required_disclaimers:
+  - id: "lease-standard"
+    text: >-
+      Lease payment excludes tax, title, license and dealer fees. Requires approved
+      credit through Aurora Financial Services. Not all buyers will qualify. See
+      dealer for complete details.
+    applies_to: ["lease_offer"]
+    mandatory: true
+    provenance:
+      source: "Fixture client legal review"
+      trust_level: client_verified
+      captured_at: 2026-06-01
+      verified_by: "ATE fixture author"
+      verified_at: 2026-06-01
+
+  - id: "finance-standard"
+    text: >-
+      APR offer requires approved credit through Aurora Financial Services. Not all
+      buyers will qualify. See dealer for complete details.
+    applies_to: ["finance_offer"]
+    mandatory: true
+    provenance:
+      source: "Fixture client legal review"
+      trust_level: client_verified
+      captured_at: 2026-07-01
+      verified_by: "ATE fixture author"
+      verified_at: 2026-07-01
+
+approved_ctas:
+  - "Schedule your test drive"
+  - "Check current availability"
+  - "Get your trade appraisal"
+
+style_guide:
+  tone: "Helpful, factual, locally grounded."
+  preferred_terms:
+    "pre-owned": "used"
+  prohibited_terms: ["unbeatable"]
+  notes:
+    - "Always pair an advertised payment with the applicable disclaimer."
+
+qa_rules: []
+intake_gaps: []

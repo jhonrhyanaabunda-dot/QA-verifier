@@ -1,0 +1,59 @@
+# ---------------------------------------------------------------------------
+# Agency house style guide.
+#
+# Applied to every client. A client's own `style_guide` block is layered on top
+# and wins on conflicts (see KnowledgeRepository.style_guides).
+#
+# Schema: backend/app/modules/knowledge/schema.py::StyleGuidePack
+# ---------------------------------------------------------------------------
+
+schema_version: 1
+id: agency-house-style
+name: "Agency House Style"
+
+provenance:
+  source: "Agency editorial standards, revision 2026.2"
+  trust_level: client_verified
+  captured_at: 2026-07-28
+  verified_by: "Editorial Director"
+  verified_at: 2026-07-28
+
+guide:
+  tone: >-
+    Informative and specific. Write like a knowledgeable salesperson who respects
+    the reader's time. No hype, no pressure, no exclamation marks.
+  reading_level: "US grade 8"
+
+  preferred_terms:
+    "pre-owned": "used"
+    "certified pre-owned vehicle": "Certified Pre-Owned vehicle"
+    "auto": "vehicle"
+    "gas mileage": "EPA-estimated fuel economy"
+    "car payment": "monthly payment"
+    "4x4": "four-wheel drive"
+    "self-driving": "driver assistance"
+    "autopilot": "driver assistance"
+
+  prohibited_terms:
+    - "cheap"
+    - "unbeatable"
+    - "no-brainer"
+    - "act now"
+    - "limited time only"
+    - "self-driving"
+    - "crash-proof"
+    - "guaranteed approval"
+
+  capitalization_rules:
+    - "Trim names match the OEM specification sheet exactly, including case (XSE, not Xse)."
+    - "Manufacturer feature names keep their official capitalization and trademark symbol on first use."
+    - "Model names are never pluralized with an apostrophe (Camrys, not Camry's)."
+    - "Write model years as four digits with no apostrophe (2026 Camry, not '26 Camry)."
+
+  notes:
+    - "Every numeric specification must name the model year and trim it applies to."
+    - "Fuel economy is always written as 'EPA-estimated NN city / NN highway MPG'."
+    - "Pair any advertised payment or APR with the applicable disclaimer in the same section."
+    - "Never state or imply that a driver-assistance system replaces the driver."
+    - "Do not name a competitor's product in a disparaging comparison."
+    - "Superlatives require a cited, dated third-party source in the same sentence."

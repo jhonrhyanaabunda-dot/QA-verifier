@@ -1,0 +1,29 @@
+# Vercel Python runtime installs from this file at build time.
+# Mirrors backend/pyproject.toml [project.optional-dependencies] for the serverless
+# deployment: API + database + adjudicator + document parsing + exports.
+#
+# Deliberately excluded from the serverless bundle:
+#   playwright — needs a ~400 MB browser binary, far past the function size limit.
+#                JavaScript-rendered URL ingestion runs on a separate worker; static
+#                URL ingestion (httpx) works here.
+#   redis      — the queue is only used by the standalone worker, not by functions.
+#   boto3      — only needed when retaining original uploads in object storage.
+
+pydantic>=2.6,<3
+pyyaml>=6.0
+
+fastapi>=0.111
+python-multipart>=0.0.9
+httpx>=0.27
+
+sqlalchemy>=2.0
+psycopg[binary]>=3.1
+
+anthropic>=0.40
+
+pymupdf>=1.24
+python-docx>=1.1
+beautifulsoup4>=4.12
+
+openpyxl>=3.1
+reportlab>=4.1

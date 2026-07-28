@@ -1,0 +1,28 @@
+# ---------------------------------------------------------------------------
+# FIXTURE — style guide for the test/demo knowledge root.
+# ---------------------------------------------------------------------------
+
+schema_version: 1
+id: fixture-style
+name: "Fixture House Style"
+
+provenance:
+  source: "ATE test fixture"
+  trust_level: client_verified
+  captured_at: 2026-07-01
+  verified_by: "ATE fixture author"
+  verified_at: 2026-07-01
+
+guide:
+  tone: "Informative and specific. No hype."
+  reading_level: "US grade 8"
+  preferred_terms:
+    "gas mileage": "EPA-estimated fuel economy"
+    "self-driving": "driver assistance"
+  prohibited_terms:
+    - "crash-proof"
+    - "unbeatable"
+  capitalization_rules:
+    - "Trim names match the OEM specification sheet exactly."
+  notes:
+    - "Every numeric specification must name the model year and trim it applies to."

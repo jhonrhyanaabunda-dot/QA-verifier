@@ -189,3 +189,77 @@ def test_every_request_reaches_the_application() -> None:
     config = json.loads((_REPO / "vercel.json").read_text(encoding="utf-8"))
     sources = {r["source"]: r["destination"] for r in config["rewrites"]}
     assert sources.get("/(.*)") == "/api/index"
+
+
+# ---------------------------------------------------------------------------
+# Managed Postgres
+# ---------------------------------------------------------------------------
+
+
+def test_managed_postgres_urls_are_rewritten_for_psycopg() -> None:
+    """Every provider hands out a URL SQLAlchemy cannot use as-is."""
+    from app.core.config import _normalize_pg_url
+
+    for given in (
+        "postgres://u:p@ep-x.neon.tech/ate",                      # Neon, Heroku
+        "postgresql://u:p@db.abc.supabase.co:5432/postgres",      # Supabase direct
+    ):
+        assert _normalize_pg_url(given).startswith("postgresql+psycopg://"), given
+
+
+def test_the_pgbouncer_flag_is_stripped_rather_than_forwarded() -> None:
+    """`pgbouncer=true` is not a libpq keyword; forwarding it kills the connection."""
+    from app.core.config import _normalize_pg_url
+
+    url = _normalize_pg_url(
+        "postgresql://u:p@aws-0-us-east-1.pooler.supabase.com:6543/postgres"
+        "?pgbouncer=true&sslmode=require"
+    )
+    assert "pgbouncer" not in url
+    assert "sslmode=require" in url, "Stripping one parameter must not drop the others."
+
+    only = _normalize_pg_url("postgresql://u:p@host:6543/db?pgbouncer=true")
+    assert only.endswith("/db"), f"A dangling '?' was left behind: {only}"
+
+
+def test_a_transaction_pooler_is_recognised_from_the_url() -> None:
+    """Prepared statements have to be off behind one, and on everywhere else."""
+    from app.db.session import uses_transaction_pooler
+
+    pooled = (
+        "postgresql+psycopg://u:p@aws-0-us-east-1.pooler.supabase.com:6543/postgres",
+        "postgresql+psycopg://u:p@host/db?pgbouncer=true",
+        "postgresql+psycopg://u:p@ep-x-pooler.neon.tech/ate",
+    )
+    direct = (
+        "postgresql+psycopg://u:p@db.abc.supabase.co:5432/postgres",
+        "postgresql+psycopg://u:p@aws-0-us-east-1.pooler.supabase.com:5432/postgres",
+        "postgresql+psycopg://ate:ate@localhost:5432/ate",
+    )
+    for url in pooled:
+        assert uses_transaction_pooler(url), f"Missed a pooler: {url}"
+    for url in direct:
+        assert not uses_transaction_pooler(url), f"False positive: {url}"
+
+
+def test_the_pasteable_schema_covers_every_table() -> None:
+    """`alembic/schema.sql` is how a database gets created without a local toolchain.
+
+    It is generated, so it goes stale silently — a new model would simply be missing
+    from it, and the failure would land at runtime as a missing relation.
+    """
+    from app.db.models import Base
+
+    sql = (_REPO / "backend" / "alembic" / "schema.sql").read_text(encoding="utf-8")
+
+    missing = [t for t in Base.metadata.tables if f"CREATE TABLE {t} " not in sql]
+    assert not missing, (
+        f"schema.sql is missing {missing}. Regenerate it: cd backend && "
+        "ATE_DATABASE_URL=postgresql+psycopg://u:p@localhost:5432/ate "
+        "python3 -m alembic upgrade head --sql > alembic/schema.sql"
+    )
+
+    assert "CREATE EXTENSION IF NOT EXISTS vector" in sql, "pgvector is not enabled."
+    assert "INSERT INTO alembic_version" in sql, (
+        "Without the version row, a later `alembic upgrade` would replay 0001 and fail."
+    )

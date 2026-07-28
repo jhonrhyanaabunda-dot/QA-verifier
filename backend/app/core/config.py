@@ -230,13 +230,17 @@ class Settings(BaseModel):
 
 
 def _normalize_pg_url(url: str) -> str:
-    """Rewrite a managed-Postgres URL for SQLAlchemy + psycopg 3; pass others through."""
     """Normalize a managed-Postgres connection string for SQLAlchemy + psycopg 3.
 
     Neon, Vercel Postgres, Supabase and Heroku all hand out `postgres://` or
     `postgresql://` URLs. SQLAlchemy needs an explicit driver, and psycopg 3 is the
     driver this project pins — without the rewrite it silently tries psycopg2 and
     fails at connect time with a confusing ImportError.
+
+    `pgbouncer=true` is also stripped. Supabase and Prisma put it in copied connection
+    strings, but it is not a libpq keyword: psycopg forwards it and the connection dies
+    with `invalid connection option "pgbouncer"`. The flag is not lost — `db/session.py`
+    detects a transaction pooler from the URL itself and configures the engine for it.
     """
     url = (url or "").strip()
     if url.startswith("sqlite"):
@@ -245,6 +249,11 @@ def _normalize_pg_url(url: str) -> str:
         url = "postgresql://" + url[len("postgres://") :]
     if url.startswith("postgresql://"):
         url = "postgresql+psycopg://" + url[len("postgresql://") :]
+
+    if "pgbouncer=" in url:
+        base, _, query = url.partition("?")
+        kept = [p for p in query.split("&") if p and not p.startswith("pgbouncer=")]
+        url = f"{base}?{'&'.join(kept)}" if kept else base
     return url
 
 

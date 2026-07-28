@@ -37,6 +37,22 @@ def get_engine(settings: Optional[Settings] = None) -> Any:
         # write a run update.
         kwargs["connect_args"] = {"check_same_thread": False}
         _ensure_sqlite_directory(url)
+    elif uses_transaction_pooler(url):
+        from sqlalchemy.pool import NullPool
+
+        # Behind a transaction pooler (Supabase :6543, PgBouncer, Neon's pooled
+        # endpoint) a connection is handed to a different backend between statements.
+        # Two consequences, both silent until they are not:
+        #
+        #  * Server-side prepared statements do not survive. psycopg 3 starts preparing
+        #    after five executions, so the failure appears only once a deployment has
+        #    warmed up — `prepared statement "_pg3_0" already exists`.
+        #  * Pooling on top of pooling wastes connections. The pooler is the pool;
+        #    NullPool lets it do its job instead of holding backends open per instance.
+        kwargs["connect_args"] = {"prepare_threshold": None}
+        kwargs["poolclass"] = NullPool
+        kwargs.pop("pool_pre_ping", None)
+        logger.info("Transaction pooler detected; prepared statements disabled.")
     else:
         kwargs.update(pool_size=settings.db_pool_size, max_overflow=settings.db_max_overflow)
 
@@ -50,6 +66,18 @@ def get_engine(settings: Optional[Settings] = None) -> Any:
 
     logger.info("Database engine created for %s", _safe_url(url))
     return _engine
+
+
+#: Hosts and ports that mean "a transaction pooler sits between us and Postgres".
+#: Port 6543 is Supabase's transaction pooler; 5432 on the same host is session mode,
+#: which keeps one backend per connection and needs none of this.
+_POOLER_MARKERS = (":6543", "pgbouncer=true", "-pooler.")
+
+
+def uses_transaction_pooler(url: str) -> bool:
+    """Whether this connection string points at a transaction-mode pooler."""
+    lowered = url.lower()
+    return any(marker in lowered for marker in _POOLER_MARKERS)
 
 
 def _ensure_sqlite_directory(url: str) -> None:

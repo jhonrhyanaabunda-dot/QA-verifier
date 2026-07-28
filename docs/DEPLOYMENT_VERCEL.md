@@ -17,16 +17,43 @@ depend on the web project existing.
 
 ## 1. Provision Postgres
 
-Any Postgres works. Neon is the natural fit for serverless: it pools connections at the
-proxy, which matters when every cold start opens a new one.
+Any Postgres with pgvector works. Two routes, differing mainly in whether you need a
+Python toolchain on your machine.
 
-**Vercel Dashboard → Storage → Create Database → Neon**, connect it to `ate-api`.
+### Option A — Supabase (no local toolchain)
 
-The integration injects `POSTGRES_PRISMA_URL` / `DATABASE_URL` / `POSTGRES_URL`. The app
-reads all three, in that order, and rewrites `postgres://` and `postgresql://` to the
-psycopg 3 driver — so nothing needs hand-copying.
+Best if `pip install alembic` on your laptop is the step you would rather skip. The
+schema is applied by pasting SQL into a browser.
 
-Apply the schema once from your machine:
+1. **supabase.com → New project.** Save the database password it shows you once.
+2. **SQL Editor → New query.** Paste the whole of `backend/alembic/schema.sql` and run
+   it. That file is generated from the migration, so the result is identical to
+   `alembic upgrade head` — including the `alembic_version` row, so later migrations
+   apply on top rather than replaying.
+3. **Project Settings → Database → Connection string → Transaction pooler.** Copy it,
+   substitute your password, and set it as `ATE_DATABASE_URL` in Vercel.
+
+**Take the transaction pooler (port 6543), not the direct connection.** Supabase's
+direct endpoint is IPv6-only on new projects and Vercel functions are IPv4, so a direct
+URL fails to resolve. The pooler is also the right shape for serverless: hundreds of
+short-lived function instances against a small number of Postgres backends.
+
+The app detects a pooler from the URL and adapts — prepared statements off (a
+transaction pooler moves you between backends mid-session, so a prepared statement
+vanishes and psycopg fails with `prepared statement "_pg3_0" already exists` once the
+deployment has warmed up), and `NullPool`, because pooling on top of pooling just holds
+backends open. A `pgbouncer=true` parameter in a copied string is stripped; it is not a
+libpq keyword and would otherwise abort the connection.
+
+### Option B — Neon via the Vercel integration
+
+Fewer steps if you are comfortable running a migration locally.
+
+**Vercel Dashboard → Storage → Create Database → Neon**, connect it to `ate-api`. The
+integration injects `POSTGRES_PRISMA_URL` / `DATABASE_URL` / `POSTGRES_URL`; the app
+reads all three in that order and rewrites the driver, so nothing needs hand-copying.
+
+Then apply the schema once from your machine:
 
 ```bash
 cd backend

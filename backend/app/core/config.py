@@ -131,6 +131,19 @@ class Settings(BaseModel):
     #: degraded runtime state. Set automatically for production and preview.
     strict_dependencies: bool = True
 
+    #: Whether an LLM adjudicator is mandatory. Turning this off runs the deterministic
+    #: engine alone: exact specification comparison, closed-world entity checks, offer
+    #: dating, contradiction and superlative detection, OEM terminology and QA rules all
+    #: still run. What is lost is linguistic judgement — implicit or compound claims are
+    #: under-split, and anything needing interpretation resolves to NEEDS_HUMAN_REVIEW
+    #: rather than being decided. Every report states this in its coverage caveats, so
+    #: the reduction is visible to whoever approves the content rather than inferred.
+    #:
+    #: Deliberately separate from `strict_dependencies`: no adjudicator means fewer
+    #: claims resolved, while no database means evidence is lost. Only the second is
+    #: unrecoverable, so switching off the first must not switch off the second.
+    require_adjudicator: bool = True
+
     @property
     def is_production(self) -> bool:
         return self.env.lower() in ("production", "preview")
@@ -183,19 +196,27 @@ class Settings(BaseModel):
         `strict_dependencies` is what makes local development and CI possible: they
         opt out explicitly, and the opt-out is visible in the environment rather than
         inferred from what happens to be installed.
+
+        `require_adjudicator` exists because those two dependencies fail differently.
+        A deployment with no adjudicator is *less capable* — it resolves fewer claims
+        and says so on every report. A deployment with no database *loses evidence*,
+        silently, which is unrecoverable. Running deterministic-only in production is
+        therefore a legitimate choice, but it must not cost durable storage as a side
+        effect, so the two are separate switches.
         """
         if not self.strict_dependencies:
             return
 
         problems: list[str] = []
 
-        if not self.anthropic_api_key:
+        if self.require_adjudicator and not self.anthropic_api_key:
             problems.append(
                 "ANTHROPIC_API_KEY is not set. The adjudicator is required: without it "
                 "claims that need linguistic judgement cannot be resolved, and the "
                 "engine would report them as unreviewed. Set the key, or set "
-                "ATE_STRICT_DEPENDENCIES=false for a deterministic-only environment "
-                "(local development, CI, or an air-gapped deployment)."
+                "ATE_REQUIRE_ADJUDICATOR=false to run the deterministic engine only "
+                "— which keeps durable storage and reports its own reduced coverage on "
+                "every report."
             )
 
         if not self.database_configured:
@@ -289,6 +310,7 @@ def load_settings() -> Settings:
     return Settings(
         env=env,
         strict_dependencies=_env_bool("ATE_STRICT_DEPENDENCIES", strict_default),
+        require_adjudicator=_env_bool("ATE_REQUIRE_ADJUDICATOR", True),
         log_level=_env("ATE_LOG_LEVEL", "INFO"),
         api_prefix=_env("ATE_API_PREFIX", "/api/v1"),
         jwt_secret=_env("ATE_JWT_SECRET", "insecure-development-secret-change-me"),

@@ -263,3 +263,61 @@ def test_the_pasteable_schema_covers_every_table() -> None:
     assert "INSERT INTO alembic_version" in sql, (
         "Without the version row, a later `alembic upgrade` would replay 0001 and fail."
     )
+
+
+# ---------------------------------------------------------------------------
+# Deterministic-only production
+# ---------------------------------------------------------------------------
+
+
+def test_production_without_an_adjudicator_is_refused_by_default() -> None:
+    """Silence is not consent: running without an adjudicator must be chosen."""
+    from app.core.errors import ConfigurationError
+
+    try:
+        _settings(anthropic_api_key=None).validate_runtime()
+    except ConfigurationError as exc:
+        assert any("ANTHROPIC_API_KEY" in p for p in exc.details["problems"])
+    else:
+        raise AssertionError("A missing adjudicator was accepted without being opted out of.")
+
+
+def test_the_adjudicator_can_be_opted_out_of_explicitly() -> None:
+    _settings(anthropic_api_key=None, require_adjudicator=False).validate_runtime()
+
+
+def test_opting_out_of_the_adjudicator_does_not_opt_out_of_the_database() -> None:
+    """The distinction the two switches exist to preserve.
+
+    No adjudicator resolves fewer claims and says so. No database loses evidence,
+    silently. Relaxing the first must never relax the second.
+    """
+    from app.core.errors import ConfigurationError
+
+    try:
+        _settings(
+            anthropic_api_key=None,
+            require_adjudicator=False,
+            database_url="sqlite+pysqlite:///./ate.db",
+        ).validate_runtime()
+    except ConfigurationError as exc:
+        problems = " ".join(exc.details["problems"])
+        assert "SQLite" in problems
+        assert "ANTHROPIC_API_KEY" not in problems, "The wrong requirement was relaxed."
+    else:
+        raise AssertionError("Durable storage was waived along with the adjudicator.")
+
+
+def test_a_deterministic_deployment_still_enforces_its_other_requirements() -> None:
+    from app.core.errors import ConfigurationError
+
+    try:
+        _settings(
+            anthropic_api_key=None,
+            require_adjudicator=False,
+            jwt_secret="insecure-development-secret-change-me",
+        ).validate_runtime()
+    except ConfigurationError as exc:
+        assert any("ATE_JWT_SECRET" in p for p in exc.details["problems"])
+    else:
+        raise AssertionError("The development JWT secret was accepted in production.")

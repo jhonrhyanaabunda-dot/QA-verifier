@@ -90,6 +90,26 @@ content on its way to production):
 `ATE_ENV` is not required: Vercel sets `VERCEL_ENV`, and the app derives its posture
 from it.
 
+### Running without an adjudicator
+
+`ANTHROPIC_API_KEY` is required by default. To deploy without one, set
+`ATE_REQUIRE_ADJUDICATOR=false`.
+
+What still runs: exact specification comparison (a wrong horsepower figure is `FALSE`
+with the correction attached), closed-world entity checks (a trim that does not exist is
+a hallucination), offer effective-dating, model-year currency, internal contradictions,
+unsupported superlatives, OEM terminology rules, and every declarative QA rule.
+
+What is lost: linguistic judgement. Implicit and compound claims are under-split, and
+anything needing interpretation resolves to `NEEDS_HUMAN_REVIEW` rather than being
+decided. Each report states this in its **coverage caveats**, so a reviewer sees the
+reduced coverage on the artifact they are approving rather than having to know it.
+
+**This does not waive durable storage.** `ATE_STRICT_DEPENDENCIES=false` would waive
+both, and a deployment that loses reports loses them silently — which is why the two are
+separate switches. Use `ATE_REQUIRE_ADJUDICATOR=false` in production, never
+`ATE_STRICT_DEPENDENCIES=false`.
+
 ### Console access — decide this before the first deploy
 
 `ATE_OPEN_CONSOLE` defaults to **on**: the review console opens with no sign-in step,

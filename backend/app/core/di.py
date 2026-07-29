@@ -91,12 +91,20 @@ class Container:
         if self._llm_override is not None:
             return self._llm_override
         if not self.settings.claude_enabled:
-            # Reaching here under strict dependencies is impossible: `validate_runtime`
-            # refuses to start the process. This branch is the declared
-            # deterministic-only environment (CI, air-gapped, local development).
+            # Reaching here always means the absence was declared: `validate_runtime`
+            # refuses to start otherwise. Naming which switch allowed it matters —
+            # reading "intentional" while looking at the wrong variable is how an
+            # accidental posture survives a review.
+            waived_by = (
+                "ATE_REQUIRE_ADJUDICATOR=false"
+                if self.settings.strict_dependencies
+                else "ATE_STRICT_DEPENDENCIES=false"
+            )
             logger.info(
                 "No adjudicator configured; running the deterministic engine only "
-                "(ATE_STRICT_DEPENDENCIES is off, so this is intentional)."
+                "(%s, so this is intentional). Claims needing linguistic judgement "
+                "will resolve to NEEDS_HUMAN_REVIEW and every report will say so.",
+                waived_by,
             )
             return NullProvider()
         return ClaudeProvider(

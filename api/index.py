@@ -202,42 +202,80 @@ def _build() -> Any:
             problems,
         )
 
-    from app.core.di import get_container
     from app.main import configure_logging, create_app
 
     configure_logging(settings.log_level)
+    application = create_app()
 
-    try:
-        application = create_app()
-
-        # Warm the knowledge index while the instance is still initialising. FastAPI's
-        # startup event does not fire reliably under every serverless adapter.
-        container = get_container()
-        stats = container.knowledge_base.stats()
-        container.retrieval.index()
-        # Touching the store here is deliberate: it opens the database connection now,
-        # so an unreachable database is a legible cold-start failure rather than a 500
-        # on whichever request happens to be first.
-        storage = "postgres" if container.store.persistent else "in-memory"
-    except ConfigurationError as exc:
-        # Reachability, not presence — a URL that is set but does not connect, or
-        # migrations that were never applied.
-        logger.error("Configuration: %s", exc)
-        details = [str(value) for key, value in exc.details.items() if key != "problems"]
-        return _refusing_app(
-            "Deployment is not configured",
-            exc.message,
-            list(exc.details.get("problems") or ()) + details,
-        )
-
-    logger.info(
-        "Cold start complete — %s dealership(s), %s record(s), adjudicator=%s, storage=%s",
-        stats["clients"],
-        stats["records"],
-        container.llm.name if container.llm.available else "deterministic-only",
-        storage,
-    )
+    # Indexing the knowledge base and opening the database happen on the first
+    # *request*, not here.
+    #
+    # Module import runs in the platform's initialisation phase, which AWS caps at
+    # about ten seconds and terminates without running any Python — no exception, no
+    # traceback, no chance for the handler below to report anything. The result is the
+    # bare `FUNCTION_INVOCATION_FAILED` the operator cannot act on. Opening a
+    # cross-region database connection there (functions in Singapore, database in
+    # Sydney) is enough on its own to spend most of that budget.
+    #
+    # A request has the function's full `maxDuration`, so the same work is safe there,
+    # and a failure during it produces a diagnosis instead of a dead instance. The cost
+    # is that one request per instance pays for the warm-up.
+    _install_warmup(application)
+    logger.info("Application constructed; knowledge index warms on first request.")
     return application
+
+
+def _install_warmup(application: Any) -> None:
+    """Run the expensive initialisation once, on the first request to reach a worker."""
+    from starlette.responses import HTMLResponse, JSONResponse
+
+    from app.core.errors import ConfigurationError
+
+    state = {"warm": False}
+
+    @application.middleware("http")
+    async def warm_once(request: Any, call_next: Any) -> Any:  # noqa: ANN401
+        if not state["warm"]:
+            from app.core.di import get_container
+
+            try:
+                container = get_container()
+                stats = container.knowledge_base.stats()
+                container.retrieval.index()
+                # Touching the store opens the database connection, so an unreachable
+                # database is diagnosed here rather than surfacing later as a 500 on
+                # whichever request happened to need storage first.
+                storage = "postgres" if container.store.persistent else "in-memory"
+            except ConfigurationError as exc:
+                logger.error("Configuration: %s", exc)
+                problems = list(exc.details.get("problems") or ()) + [
+                    str(v) for k, v in exc.details.items() if k != "problems"
+                ]
+                if request.url.path.startswith("/api/"):
+                    return JSONResponse(
+                        status_code=503,
+                        content={
+                            "error": {
+                                "code": "configuration_error",
+                                "message": exc.message,
+                                "details": {"problems": problems},
+                            }
+                        },
+                    )
+                return HTMLResponse(
+                    status_code=503,
+                    content=_setup_page("Deployment is not configured", exc.message, problems),
+                )
+
+            state["warm"] = True
+            logger.info(
+                "Warm-up complete — %s dealership(s), %s record(s), adjudicator=%s, storage=%s",
+                stats["clients"],
+                stats["records"],
+                container.llm.name if container.llm.available else "deterministic-only",
+                storage,
+            )
+        return await call_next(request)
 
 
 try:

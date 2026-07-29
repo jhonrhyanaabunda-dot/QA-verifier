@@ -170,3 +170,51 @@ def test_a_configured_deployment_builds_the_real_application() -> None:
     paths = {route.path for route in app.routes}
     assert "/" in paths, "The console is not mounted."
     assert any(p.startswith("/api/v1") for p in paths), "The API is not mounted."
+
+
+def test_module_import_stays_far_inside_the_platform_init_budget() -> None:
+    """Cold-start work belongs in the request phase, not module import.
+
+    The initialisation phase is capped (~10s on AWS) and terminated *without* running
+    Python — no exception, no traceback, nothing the handler above can report. It
+    surfaces as a bare FUNCTION_INVOCATION_FAILED. Opening a cross-region database
+    connection at import is enough on its own to spend most of that budget, so the
+    expensive work is deferred to the first request, which has the full maxDuration.
+    """
+    import time
+
+    started = time.perf_counter()
+    app = _cold_start(
+        ATE_ENV="development",
+        ATE_STRICT_DEPENDENCIES="false",
+        ATE_JWT_SECRET="a-sufficiently-long-secret-for-this-check-0123456789",
+        ATE_KNOWLEDGE_ROOT=str(Path(__file__).resolve().parent / "fixtures" / "knowledge"),
+    )
+    elapsed = time.perf_counter() - started
+
+    assert app.__class__.__module__.startswith("fastapi")
+    assert elapsed < 5.0, (
+        f"Module import took {elapsed:.1f}s. Anything approaching the platform's ~10s "
+        "init cap risks an unreportable cold-start kill; move the work into warm-up."
+    )
+
+
+def test_the_knowledge_index_is_not_built_during_import() -> None:
+    """The specific guard: importing must not touch retrieval or the database."""
+    app = _cold_start(
+        ATE_ENV="development",
+        ATE_STRICT_DEPENDENCIES="false",
+        ATE_JWT_SECRET="a-sufficiently-long-secret-for-this-check-0123456789",
+        ATE_KNOWLEDGE_ROOT=str(Path(__file__).resolve().parent / "fixtures" / "knowledge"),
+    )
+    from app.core.di import get_container
+
+    # `store` and the retrieval index are cached_property//lazy; if import had built
+    # them, they would already be materialised on the container.
+    container = get_container()
+    assert "store" not in container.__dict__, "The database was opened during import."
+
+    # And the app must still work — the warm-up has to actually run on first request.
+    from fastapi.testclient import TestClient
+
+    assert TestClient(app).get("/health").status_code == 200

@@ -310,17 +310,32 @@ def _install_warmup(application: Any) -> None:
         return await call_next(request)
 
 
-try:
-    app = _build()
-except Exception as exc:  # noqa: BLE001
-    # Anything else: a missing dependency, an unreadable knowledge file, a database URL
-    # that parses but does not connect. Serving the traceback beats
-    # FUNCTION_INVOCATION_FAILED, which is indistinguishable from a platform outage and
-    # sends the operator to look in entirely the wrong place.
-    logger.exception("Cold start failed")
-    app = _refusing_app(
-        "Cold start failed",
-        f"{type(exc).__name__}: {exc}",
-        [],
-        detail="".join(traceback.format_exception(type(exc), exc, exc.__traceback__)),
-    )
+def _entrypoint() -> Any:
+    """Build the application, or an application that explains why it could not be."""
+    try:
+        return _build()
+    except Exception as exc:  # noqa: BLE001
+        # A missing dependency, an unreadable knowledge file, a database URL that
+        # parses but does not connect. Serving the traceback beats
+        # FUNCTION_INVOCATION_FAILED, which is indistinguishable from a platform outage
+        # and sends the operator to look in entirely the wrong place.
+        logger.exception("Cold start failed")
+        return _refusing_app(
+            "Cold start failed",
+            f"{type(exc).__name__}: {exc}",
+            [],
+            detail="".join(traceback.format_exception(type(exc), exc, exc.__traceback__)),
+        )
+
+
+#: The deployment entrypoint.
+#:
+#: This assignment must stay a plain module-level statement. Vercel's FastAPI builder
+#: finds the application by *statically* scanning this file for a top-level binding
+#: named `app`; it never imports the module to look. Wrapping the assignment in
+#: `try`/`except` — which is where the error handling above used to live — hides it from
+#: that scan, and the build fails with "does not define a top-level app". The failure is
+#: invisible from the running site, because the last successful build keeps serving:
+#: every deployment for three days failed this way while the site showed a stale crash.
+#: Hence the try/except lives inside `_entrypoint()` and only its result is bound here.
+app = _entrypoint()

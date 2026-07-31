@@ -244,3 +244,37 @@ def test_the_refusal_is_a_real_application_object() -> None:
             "produce an application object the builder can identify."
         )
         assert hasattr(app, "routes"), f"The {label} app exposes no routes."
+
+
+def test_the_entrypoint_binds_app_at_module_level() -> None:
+    """Reproduces Vercel's build-time scan of `api/index.py`.
+
+    The FastAPI builder locates the application by *statically* parsing this file for a
+    top-level binding named `app`. It never imports the module, so a binding nested in
+    `try`/`except`, `if`, or a function is invisible to it and the build fails with
+    "does not define a top-level app".
+
+    That failure is silent from the outside: the last successful build keeps serving, so
+    the site shows the previous behaviour and every fix appears not to work. Four
+    consecutive deployments failed this way before it was found — which is why the
+    check is mechanical rather than a comment asking the next person to be careful.
+    """
+    import ast
+
+    source = (_REPO / "api" / "index.py").read_text(encoding="utf-8")
+    module = ast.parse(source)
+
+    bindings = [
+        node
+        for node in module.body                       # module.body == top level only
+        if isinstance(node, ast.Assign)
+        for target in node.targets
+        if isinstance(target, ast.Name) and target.id == "app"
+    ]
+
+    assert bindings, (
+        "api/index.py has no top-level `app = ...` statement. Vercel's builder parses "
+        "this file without importing it, so the binding must sit at module level — not "
+        "inside try/except, if, or a function. Put the error handling in a helper and "
+        "bind only its result."
+    )

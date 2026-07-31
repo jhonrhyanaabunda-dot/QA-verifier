@@ -184,11 +184,23 @@ def test_the_api_function_bundles_the_code_and_knowledge_it_needs() -> None:
     assert "runtime" not in entry, "Remove the runtime pin; auto-detection stays current."
 
 
-def test_every_request_reaches_the_application() -> None:
-    """The console is server-rendered at paths the API router does not own."""
+def test_no_catch_all_rewrite_rediredirects_every_path_to_one_route() -> None:
+    """A catch-all rewrite now destroys routing rather than enabling it.
+
+    Vercel detects this project as a FastAPI backend framework and routes every request
+    to the ASGI app itself, so no rewrite is needed. Worse, a rewrite in that mode
+    passes the *rewritten* path to the application: `/(.*) -> /api/index` makes the app
+    see the literal string "/api/index" for every request, and every page 404s. The
+    console is server-rendered across many paths, so this is not a corner case.
+    """
     config = json.loads((_REPO / "vercel.json").read_text(encoding="utf-8"))
-    sources = {r["source"]: r["destination"] for r in config["rewrites"]}
-    assert sources.get("/(.*)") == "/api/index"
+
+    for rule in config.get("rewrites", []):
+        assert rule.get("source") not in ("/(.*)", "/(.*)/", "/:path*"), (
+            f"A catch-all rewrite to {rule.get('destination')!r} is present. Under "
+            "framework routing the application receives the destination path, not the "
+            "requested one, so every route 404s."
+        )
 
 
 # ---------------------------------------------------------------------------

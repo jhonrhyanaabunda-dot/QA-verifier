@@ -218,3 +218,29 @@ def test_the_knowledge_index_is_not_built_during_import() -> None:
     from fastapi.testclient import TestClient
 
     assert TestClient(app).get("/health").status_code == 200
+
+
+def test_the_refusal_is_a_real_application_object() -> None:
+    """The platform's builder must recognise `app`, in every configuration.
+
+    The builder inspects this module to discover the ASGI app, and it does so with none
+    of the deployment's environment variables set — which is exactly the
+    configuration-error path. A bare callable it does not recognise fails the *build*,
+    so the fix never ships and the last good build keeps serving. That failure mode is
+    invisible from the running site: it looks identical to the crash it replaced.
+    """
+    refusing = _cold_start(VERCEL_ENV="production")
+    configured = _cold_start(
+        ATE_ENV="development",
+        ATE_STRICT_DEPENDENCIES="false",
+        ATE_JWT_SECRET="a-sufficiently-long-secret-for-this-check-0123456789",
+        ATE_KNOWLEDGE_ROOT=str(Path(__file__).resolve().parent / "fixtures" / "knowledge"),
+    )
+
+    for label, app in (("misconfigured", refusing), ("configured", configured)):
+        module = type(app).__module__
+        assert module.startswith(("starlette", "fastapi")), (
+            f"The {label} app is a {type(app).__name__} from {module}. Both paths must "
+            "produce an application object the builder can identify."
+        )
+        assert hasattr(app, "routes"), f"The {label} app exposes no routes."

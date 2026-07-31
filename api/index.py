@@ -111,22 +111,54 @@ def _setup_page(title: str, lead: str, problems: list[str], detail: str = "") ->
 
 def _refusing_app(
     title: str, lead: str, problems: list[str], detail: str = ""
-) -> Callable[..., Any]:
-    """A minimal ASGI app answering every request with the same legible 503.
+) -> Any:
+    """An application answering every request with the same legible 503.
 
-    Depends on nothing from `backend/` on purpose — it has to work even when the
-    failure *is* an import from `backend/`.
+    Returns a real Starlette application rather than a bare ASGI callable. The
+    platform's builder inspects this module to discover the app, and it does so with
+    none of the deployment's environment variables set — which is precisely the
+    configuration-error path. An object it does not recognise as an application fails
+    the *build*, so the fix never ships and the last good build keeps serving. Being a
+    first-class app object costs nothing and removes that whole class of failure.
+
+    Falls back to a hand-written ASGI callable if Starlette itself cannot be imported,
+    since one thing this has to survive is a broken dependency install.
     """
-    page = _setup_page(title, lead, problems, detail).encode("utf-8")
-    envelope = json.dumps(
-        {
-            "error": {
-                "code": "configuration_error",
-                "message": lead,
-                "details": {"problems": problems},
-            }
+    page_text = _setup_page(title, lead, problems, detail)
+    body = {
+        "error": {
+            "code": "configuration_error",
+            "message": lead,
+            "details": {"problems": problems},
         }
-    ).encode("utf-8")
+    }
+    headers = {"cache-control": "no-store", "retry-after": "120"}
+
+    try:
+        from starlette.applications import Starlette
+        from starlette.requests import Request
+        from starlette.responses import HTMLResponse, JSONResponse
+        from starlette.routing import Route
+
+        async def endpoint(request: Request) -> Any:
+            wants_json = request.url.path.startswith("/api/") or "application/json" in (
+                request.headers.get("accept") or ""
+            )
+            if wants_json:
+                return JSONResponse(body, status_code=503, headers=headers)
+            return HTMLResponse(page_text, status_code=503, headers=headers)
+
+        methods = ["GET", "POST", "PUT", "PATCH", "DELETE", "HEAD", "OPTIONS"]
+        return Starlette(routes=[Route("/{path:path}", endpoint, methods=methods)])
+    except Exception:  # noqa: BLE001
+        logger.warning("Starlette unavailable; falling back to a raw ASGI refusal.")
+        return _raw_refusing_app(page_text, body)
+
+
+def _raw_refusing_app(page_text: str, body: dict[str, Any]) -> Callable[..., Any]:
+    """Last-resort refusal that depends on nothing but the standard library."""
+    page = page_text.encode("utf-8")
+    envelope = json.dumps(body).encode("utf-8")
 
     async def application(
         scope: dict[str, Any],
